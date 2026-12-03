@@ -129,6 +129,12 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 .sheet-modal-actions { display: flex; gap: 10px; margin-top: 16px; }
 .sheet-modal-actions button { flex: 1; padding: 11px; border-radius: 8px; font-size: 14px; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; }
 .sheet-modal-actions .open-btn { background: #166534; color: #fff; border-color: #15803d; font-weight: 600; }
+.btn-danger { background: #dc2626 !important; color: #fff !important; border-color: #b91c1c !important; font-weight: 600; }
+.prod { cursor: pointer; }
+#stockTable tr { cursor: pointer; }
+.prod-detail { display: grid; gap: 8px; margin-top: 12px; }
+.prod-detail .row { display: flex; justify-content: space-between; font-size: 14px; }
+.prod-detail .row span { color: #64748b; }
 @media (max-width: 900px) {
   body { flex-direction: column; overflow-x: hidden; }
   /* Mobile: sidebar drawer hishebe lukano thakbe, menu button chaple khulbe */
@@ -470,9 +476,20 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
     </div>
   </div>
 </div>
+<div class="sheet-modal" id="prodModal" onclick="if(event.target===this) closeProductModal()">
+  <div class="sheet-modal-box">
+    <h3 id="prodModalName"></h3>
+    <div class="hint" id="prodModalCat"></div>
+    <div id="prodModalBody"></div>
+    <div class="sheet-modal-actions">
+      <button type="button" onclick="closeProductModal()">বন্ধ করুন</button>
+      <button type="button" class="btn-danger" id="prodDeleteBtn" onclick="askDeleteProduct()">Delete করুন</button>
+    </div>
+  </div>
+</div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbzBkjWElmBUE0LHUauzQW1yXbhEJIvMfVMObXfLtIcIG5-TI25y2vwb79soc-CU0s0ilg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwf4lCuVu_u0LZ4J5IX1JOGWhyhOU7oH_xA53ZVQUYRKR0lJOdBM7pMrvpqWb2IqHLLYw/exec';
 let products = [], historyData = null, dashData = null;
 let filterFrom = '', filterTo = '';
 const $ = id => document.getElementById(id);
@@ -612,7 +629,7 @@ function renderProducts() {
   const list = products.filter(p => p.name.toLowerCase().includes(q));
   $('prodGrid').innerHTML = list.length ? list.map(p => {
     const thumb = p.imageFileId ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.imageFileId) + '&sz=w400' : (p.imageUrl || '');
-    return '<div class="prod">' + (thumb ? '<img src="' + esc(thumb) + '" alt="" loading="lazy">' : '')
+    return '<div class="prod" onclick="openProductDetail(\'' + esc(p.productId) + '\')">' + (thumb ? '<img src="' + esc(thumb) + '" alt="" loading="lazy">' : '')
       + '<h4>' + esc(p.name) + '</h4><div class="cat">' + esc(p.category) + '</div>'
       + '<div class="row"><span>স্টক</span><b>' + p.stockQty + ' পিস</b></div>'
       + '<div class="row"><span>Cost / পিস</span><b>' + tk(p.costPerPiece) + '</b></div>'
@@ -623,8 +640,42 @@ function renderProducts() {
   $('stockTable').innerHTML = products.length ? products.map(p => {
     const badge = p.stockQty < 0 ? '<span class="badge red">Negative</span>' : p.stockQty <= 5 ? '<span class="badge amber">Low Stock</span>' : '<span class="badge green">OK</span>';
     const thumb = thumbUrl(p);
-    return '<tr><td>' + (thumb ? '<img src="' + esc(thumb) + '" style="width:48px;height:48px;object-fit:cover;border-radius:8px" alt="">' : '—') + '</td><td><b>' + esc(p.name) + '</b></td><td>' + esc(p.category) + '</td><td><b>' + p.stockQty + '</b></td><td>' + tk(p.costPerPiece) + '</td><td>' + tk(p.wholesalePrice || 0) + ' / ' + tk(p.retailPrice || p.sellPrice) + '</td><td>' + tk(p.stockQty * p.costPerPiece) + '</td><td>' + badge + '</td></tr>';
+    return '<tr onclick="openProductDetail(\'' + esc(p.productId) + '\')"><td>' + (thumb ? '<img src="' + esc(thumb) + '" style="width:48px;height:48px;object-fit:cover;border-radius:8px" alt="">' : '—') + '</td><td><b>' + esc(p.name) + '</b></td><td>' + esc(p.category) + '</td><td><b>' + p.stockQty + '</b></td><td>' + tk(p.costPerPiece) + '</td><td>' + tk(p.wholesalePrice || 0) + ' / ' + tk(p.retailPrice || p.sellPrice) + '</td><td>' + tk(p.stockQty * p.costPerPiece) + '</td><td>' + badge + '</td></tr>';
   }).join('') : '<tr><td colspan="8">কোনো product নেই</td></tr>';
+}
+let currentProductId = null, deleteArmed = false;
+// Products-এ কোনো প্রোডাক্টে ক্লিক করলে তার ডিটেইলস খুলবে, সেখানেই Delete বাটন
+function openProductDetail(productId) {
+  const p = products.find(x => x.productId === productId);
+  if (!p) return;
+  currentProductId = productId; deleteArmed = false;
+  const btn = $('prodDeleteBtn'); btn.textContent = 'Delete করুন'; btn.disabled = false;
+  $('prodModalName').textContent = p.name;
+  $('prodModalCat').textContent = p.category + ' • যোগ করা: ' + (p.createdAt || '—');
+  const thumb = thumbUrl(p);
+  const rows = [['স্টক', p.stockQty + ' পিস'], ['Cost / পিস', tk(p.costPerPiece)], ['Wholesale', tk(p.wholesalePrice || 0)], ['Retail', tk(p.retailPrice || p.sellPrice)], ['Stock Value', tk(p.stockQty * p.costPerPiece)], ['মোট Invested', tk(p.totalInvested)], ['মোট বিক্রি', (p.totalSoldQty || 0) + ' পিস'], ['মোট Revenue', tk(p.totalRevenue)]];
+  $('prodModalBody').innerHTML = (thumb ? '<img src="' + esc(thumb) + '" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:12px">' : '')
+    + '<div class="prod-detail">' + rows.map(r => '<div class="row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('') + '</div>'
+    + '<p style="margin-top:12px">Delete করলে প্রোডাক্টটা Products থেকে চলে যাবে। আগের Stock In / Outbound হিসাব Report আর History-তে থেকে যাবে।</p>';
+  $('prodModal').classList.add('open');
+}
+function closeProductModal() { $('prodModal').classList.remove('open'); currentProductId = null; deleteArmed = false; }
+async function askDeleteProduct() {
+  const p = products.find(x => x.productId === currentProductId);
+  if (!p) return;
+  if (!deleteArmed) {
+    deleteArmed = true;
+    $('prodDeleteBtn').textContent = 'নিশ্চিত? আবার চাপুন';
+    toast(p.stockQty > 0 ? 'স্টক আছে ' + p.stockQty + ' পিস! আবার চাপলে "' + p.name + '" মুছে যাবে।' : 'আবার চাপলে "' + p.name + '" মুছে যাবে।', true);
+    return;
+  }
+  const btn = $('prodDeleteBtn'); setLoading(btn, true);
+  try {
+    await api('deleteProduct', { productId: currentProductId });
+    toast('Product মুছে ফেলা হয়েছে: ' + p.name);
+    closeProductModal(); await refreshAll();
+  } catch (err) { toast(err.message, true); }
+  finally { setLoading(btn, false); $('prodDeleteBtn').textContent = 'Delete করুন'; }
 }
 let reportData = null, currentRep = 'daily', repFrom = '', repTo = '';
 function showRepTab(name) {
