@@ -276,6 +276,10 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
       <div class="card chart-card"><h3>Monthly Stock In vs Outbound</h3><div class="hint">Monthly movement in selected range</div><div id="monthlyChart"><div class="empty">Loading...</div></div></div>
     </div>
     <div class="charts" style="margin-top:16px">
+      <div class="card chart-card"><h3>Daily Revenue vs Profit (৳)</h3><div class="hint">ফিল্টার অনুযায়ী — কত টাকার বিক্রি, কত টাকা লাভ</div><div id="profitChart"><div class="empty">Loading...</div></div></div>
+      <div class="card chart-card"><h3>Product-wise Stock Value (৳)</h3><div class="hint">কোন প্রোডাক্টের কত টাকার মাল হাতে আছে</div><div id="stockValueChart"><div class="empty">Loading...</div></div></div>
+    </div>
+    <div class="charts" style="margin-top:16px">
       <div class="card chart-card"><h3>Product-wise Current Stock</h3><div class="hint">Stock by product, latest balance</div><div id="productWise"><div class="empty">Loading products...</div></div></div>
       <div class="card chart-card"><h3>Transaction Type Distribution</h3><div class="hint">Movement by type in selected range</div><div id="txnDist"><div class="empty">Loading...</div></div></div>
     </div>
@@ -730,19 +734,31 @@ function exportReportCSV() {
 }
 function renderCharts() {
   if (!historyData) { loadHistory(true); return; }
+  // Product-wise Stock Value (৳) — history না থাকলেও products থেকে দেখাবে
+  const byValue = [...products].map(p => ({ name: p.name, value: (p.stockQty || 0) * (p.costPerPiece || 0) })).sort((a, b) => b.value - a.value);
+  const maxVal = Math.max(1, ...byValue.map(p => p.value));
+  $('stockValueChart').innerHTML = byValue.length && maxVal > 0 ? byValue.slice(0, 8).map(p => '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>' + esc(p.name) + '</span><b>' + tk(p.value) + '</b></div><div style="background:#e2e8f0;border-radius:999px;height:10px;margin-top:4px;overflow:hidden"><div style="background:#16a34a;height:10px;width:' + Math.max(2, p.value / maxVal * 100) + '%"></div></div></div>').join('') : '<div class="empty">No stock value yet.</div>';
+  // চার্ট ফিল্টারের উপর বেস করবে — Quick Range / From-To যা বেছে Apply করবে, চার্ট সেই period-এরই দেখাবে
+  const inFilter = d => (!filterFrom || d >= filterFrom) && (!filterTo || d <= filterTo);
   const byDay = {};
-  historyData.stockIn.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d) return; byDay[d] = byDay[d] || { in: 0, out: 0 }; byDay[d].in += r.qty || 0; });
-  historyData.outbound.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d) return; byDay[d] = byDay[d] || { in: 0, out: 0 }; byDay[d].out += r.qty || 0; });
-  const days = Object.keys(byDay).sort().slice(-7);
-  if (!days.length) { $('dailyChart').innerHTML = '<div class="empty">No data available for this period.</div>'; $('monthlyChart').innerHTML = '<div class="empty">No data available for this period.</div>'; return; }
+  historyData.stockIn.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; byDay[d] = byDay[d] || { in: 0, out: 0 }; byDay[d].in += r.qty || 0; });
+  historyData.outbound.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; byDay[d] = byDay[d] || { in: 0, out: 0 }; byDay[d].out += r.qty || 0; });
+  const days = Object.keys(byDay).sort().slice(-31);
+  if (!days.length) { $('dailyChart').innerHTML = '<div class="empty">No data available for this period.</div>'; $('monthlyChart').innerHTML = '<div class="empty">No data available for this period.</div>'; $('profitChart').innerHTML = '<div class="empty">No sales yet.</div>'; return; }
   const max = Math.max(1, ...days.map(d => Math.max(byDay[d].in, byDay[d].out)));
   $('dailyChart').innerHTML = '<div class="bars">' + days.map(d => '<div class="bar-group"><div class="bar-pair"><div class="bar in" style="height:' + Math.max(3, byDay[d].in / max * 100) + 'px" title="In: ' + byDay[d].in + '"></div><div class="bar out" style="height:' + Math.max(3, byDay[d].out / max * 100) + 'px" title="Out: ' + byDay[d].out + '"></div></div><div class="bar-label">' + d.slice(5) + '</div></div>').join('') + '</div><div class="legend"><span><i style="background:#2563eb"></i>Stock In</span><span><i style="background:#22c55e"></i>Outbound</span></div>';
   const byMonth = {};
-  historyData.stockIn.forEach(r => { const m = String(r.date || '').slice(0, 7); if (!m) return; byMonth[m] = byMonth[m] || { in: 0, out: 0 }; byMonth[m].in += r.qty || 0; });
-  historyData.outbound.forEach(r => { const m = String(r.date || '').slice(0, 7); if (!m) return; byMonth[m] = byMonth[m] || { in: 0, out: 0 }; byMonth[m].out += r.qty || 0; });
+  historyData.stockIn.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; const m = d.slice(0, 7); byMonth[m] = byMonth[m] || { in: 0, out: 0 }; byMonth[m].in += r.qty || 0; });
+  historyData.outbound.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; const m = d.slice(0, 7); byMonth[m] = byMonth[m] || { in: 0, out: 0 }; byMonth[m].out += r.qty || 0; });
   const months = Object.keys(byMonth).sort().slice(-6);
   const maxM = Math.max(1, ...months.map(m => Math.max(byMonth[m].in, byMonth[m].out)));
   $('monthlyChart').innerHTML = '<div class="bars">' + months.map(m => '<div class="bar-group"><div class="bar-pair"><div class="bar in" style="height:' + Math.max(3, byMonth[m].in / maxM * 100) + 'px"></div><div class="bar out" style="height:' + Math.max(3, byMonth[m].out / maxM * 100) + 'px"></div></div><div class="bar-label">' + m + '</div></div>').join('') + '</div><div class="legend"><span><i style="background:#2563eb"></i>Stock In</span><span><i style="background:#22c55e"></i>Outbound</span></div>';
+  // Daily Revenue vs Profit (৳) — history-র Outbound থেকে, টাকায়
+  const byMoney = {};
+  historyData.outbound.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; byMoney[d] = byMoney[d] || { revenue: 0, profit: 0 }; byMoney[d].revenue += Number(r.totalReceived) || 0; byMoney[d].profit += Number(r.profit) || 0; });
+  const moneyDays = Object.keys(byMoney).sort().slice(-31);
+  const maxMoney = Math.max(1, ...moneyDays.map(d => byMoney[d].revenue));
+  $('profitChart').innerHTML = moneyDays.length ? '<div class="bars">' + moneyDays.map(d => '<div class="bar-group"><div class="bar-pair"><div class="bar in" style="height:' + Math.max(3, byMoney[d].revenue / maxMoney * 100) + 'px" title="Revenue: ' + tk(byMoney[d].revenue) + '"></div><div class="bar out" style="height:' + Math.max(3, Math.max(0, byMoney[d].profit) / maxMoney * 100) + 'px" title="Profit: ' + tk(byMoney[d].profit) + '"></div></div><div class="bar-label">' + d.slice(5) + '</div></div>').join('') + '</div><div class="legend"><span><i style="background:#2563eb"></i>Revenue (৳)</span><span><i style="background:#22c55e"></i>Profit (৳)</span></div><div class="hint" style="margin-top:8px">মোট Revenue: <b>' + tk(moneyDays.reduce((s, d) => s + byMoney[d].revenue, 0)) + '</b> • মোট Profit: <b>' + tk(moneyDays.reduce((s, d) => s + byMoney[d].profit, 0)) + '</b></div>' : '<div class="empty">No sales yet.</div>';
 }
 async function loadHistory(silent) {
   try {
