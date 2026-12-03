@@ -302,8 +302,8 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
         <div><label>নিজের Category (যদি উপরের list-এ না থাকে)</label><input id="apCustomCat" placeholder="ঐচ্ছিক"></div>
         <div><label>Wholesale Price (৳ প্রতি পিস) — হোলসেল</label><input id="apWholesalePrice" type="number" min="0" step="0.01" value="0"></div>
         <div><label>Retail Price (৳ প্রতি পিস) — খুচরা সেল</label><input id="apRetailPrice" type="number" min="0" step="0.01" value="0"></div>
-        <div><label>Product ছবি — Upload only *</label><input id="apImage" type="file" accept="image/*" required>
-          <span class="hint">ছবি আপলোড করলেই হবে — ছবি অটো তোমার Google Drive-এ সেভ হবে। Drive লিংক দেওয়ার অপশন নেই।</span>
+        <div><label>Product ছবি — Upload only (ঐচ্ছিক)</label><input id="apImage" type="file" accept="image/*">
+          <span class="hint">ছবি না দিলেও প্রোডাক্ট সেভ হবে। ছবি দিলে সেটা অটো তোমার Google Drive-এ সেভ হবে। Drive লিংক দেওয়ার অপশন নেই।</span>
           <img class="preview" id="apPreview" style="display:none" alt="preview"></div>
         <button class="btn-primary" type="submit">Product Save করুন</button>
       </form>
@@ -716,23 +716,45 @@ async function loadHistory(silent) {
 async function refreshAll() { await loadProducts(); await loadDashboard(); await loadHistory(true); }
 $('searchBox').addEventListener('input', renderProducts);
 let productImage = null;
+let imageReady = Promise.resolve();
+// ছবি পড়া শেষ হওয়ার আগেই Save চাপলে আগে আটকে যেত — এখন Save চাপলে
+// ছবি প্রসেস হওয়া পর্যন্ত অপেক্ষা করে, তারপর সেভ হয়। iPhone HEIC-এর
+// মতো ব্রাউজারে না-খোলা ছবি হলে আসল ফাইলটাই পাঠানো হয়, প্রোডাক্ট আটকায় না।
+function processImageFile(file) {
+  imageReady = new Promise(resolve => {
+    if (!file) { productImage = null; $('apPreview').style.display = 'none'; resolve(); return; }
+    if (!file.type.startsWith('image/')) { toast('শুধু ছবির ফাইল দিন', true); resolve(); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const smallUrl = canvas.toDataURL('image/jpeg', 0.8);
+        productImage = { base64: smallUrl.split(',')[1], mime: 'image/jpeg', name: file.name.replace(/\.[^.]+$/, '') + '.jpg' };
+        $('apPreview').src = smallUrl; $('apPreview').style.display = 'block';
+        resolve();
+      };
+      img.onerror = () => {
+        if (file.size > 5 * 1024 * 1024) { toast('ছবিটা অনেক বড় — 5MB-এর কম ছবি দিন', true); productImage = null; resolve(); return; }
+        productImage = { base64: String(dataUrl).split(',')[1] || '', mime: file.type || 'image/jpeg', name: file.name };
+        $('apPreview').src = dataUrl; $('apPreview').style.display = 'block';
+        resolve();
+      };
+      img.src = dataUrl;
+    };
+    reader.onerror = () => { toast('ছবিটা পড়া যায়নি', true); resolve(); };
+    reader.readAsDataURL(file);
+  });
+  return imageReady;
+}
 $('apImage').addEventListener('change', e => {
   const file = e.target.files && e.target.files[0];
   if (!file) { productImage = null; $('apPreview').style.display = 'none'; return; }
-  if (!file.type.startsWith('image/')) { toast('শুধু ছবির ফাইল দিন', true); e.target.value = ''; return; }
-  const img = new Image();
-  img.onload = () => {
-    const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
-    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-    productImage = { base64: dataUrl.split(',')[1], mime: 'image/jpeg', name: file.name.replace(/\.[^.]+$/, '') + '.jpg' };
-    $('apPreview').src = dataUrl; $('apPreview').style.display = 'block';
-    URL.revokeObjectURL(img.src);
-  };
-  img.onerror = () => toast('ছবিটা পড়া যায়নি', true);
-  img.src = URL.createObjectURL(file);
+  processImageFile(file);
 });
 function updateStockInCalc() {
   const qty = Number($('siQty').value) || 0;
@@ -787,11 +809,11 @@ $('obQty').addEventListener('input', () => { delete $('obReceived').dataset.manu
 $('obReceived').addEventListener('input', e => { e.target.dataset.manual = '1'; updateOutboundCalc(); });
 $('formAddProduct').addEventListener('submit', async e => {
   e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]');
-  if (!productImage) { toast('Product-এর ছবি আপলোড করুন', true); return; }
   setLoading(btn, true);
   try {
+    await imageReady;
     const cat = ($('apCustomCat').value || '').trim();
-    const res = await api('addProduct', { name: $('apName').value.trim(), category: cat || $('apCategory').value, wholesalePrice: Number($('apWholesalePrice').value) || 0, retailPrice: Number($('apRetailPrice').value) || 0, sellPrice: Number($('apRetailPrice').value) || 0, imageBase64: productImage.base64, imageMime: productImage.mime, imageName: productImage.name });
+    const res = await api('addProduct', { name: $('apName').value.trim(), category: cat || $('apCategory').value, wholesalePrice: Number($('apWholesalePrice').value) || 0, retailPrice: Number($('apRetailPrice').value) || 0, sellPrice: Number($('apRetailPrice').value) || 0, imageBase64: productImage ? productImage.base64 : '', imageMime: productImage ? productImage.mime : '', imageName: productImage ? productImage.name : '' });
     toast('Product যোগ হয়েছে: ' + res.name); e.target.reset(); productImage = null; $('apPreview').style.display = 'none';
     await refreshAll(); showPage('products');
   } catch (err) { toast(err.message, true); } finally { setLoading(btn, false); }
