@@ -65,6 +65,8 @@ h3 svg, .btn-primary svg, .btn-refresh svg { margin-right: 6px; }
 .card .value.green { color: #16a34a; }
 .card .value.red { color: #dc2626; }
 .card .value.amber { color: #b45309; }
+.card .value.lightgreen { color: #22c55e; }
+.card .value.yellow { color: #eab308; }
 .card .sub { font-size: 12px; color: #64748b; margin-top: 6px; font-weight: 400; line-height: 1.5; }
 /* Filter + charts */
 .filter-card { margin-bottom: 16px; }
@@ -81,6 +83,8 @@ h3 svg, .btn-primary svg, .btn-refresh svg { margin-right: 6px; }
 .chart-card h3 { font-size: 15px; }
 .chart-card .hint { font-size: 13px; color: #64748b; margin: 4px 0 16px; }
 .empty { text-align: center; color: #94a3b8; font-size: 13px; padding: 40px 10px; }
+.filter-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: 0; font-size: 16px; font-weight: 700; color: #0f172a; cursor: pointer; padding: 0; font-family: inherit; }
+.filter-toggle span:last-child { font-size: 14px; color: #64748b; }
 .chart-wrap { position: relative; height: 230px; }
 .chart-wrap.tall { height: 260px; }
 .chart-wrap canvas { width: 100% !important; height: 100% !important; }
@@ -246,11 +250,13 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
     <div class="kpi-grid">
       <div class="card"><div class="label">Total Active Products</div><div class="value" id="kTotalProducts">0</div><div class="sub" id="kTotalProductsSub">Active product catalog</div></div>
       <div class="card"><div class="label">Total Current Stock</div><div class="value" id="kTotalStock">0</div><div class="sub" id="kTotalStockSub">Latest ledger balance</div></div>
-      <div class="card"><div class="label">Total Stock Value</div><div class="value" id="kStockValue">৳0</div><div class="sub">হাতে থাকা সব মালের মোট দাম (cost price)</div></div>
-      <div class="card"><div class="label">Total Invested</div><div class="value" id="kInvested">৳0</div><div class="sub">এ পর্যন্ত মোট invest করা হয়েছে</div></div>
+      <div class="card"><div class="label">Total Stock Value</div><div class="value lightgreen" id="kStockValue">৳0</div><div class="sub">হাতে থাকা সব মালের মোট দাম (cost price)</div></div>
+      <div class="card"><div class="label">Total Sell</div><div class="value green" id="kRevenue">৳0</div><div class="sub">এ পর্যন্ত সেল থেকে মোট কত টাকা আসলো</div></div>
+      <div class="card"><div class="label">Profit · Selected Period</div><div class="value green" id="kPeriodProfit">৳0</div><div class="sub">সেলের পর কত এক্সট্রা পাইলেন — ওই ডেটের</div></div>
+      <div class="card"><div class="label">Sell · Selected Period</div><div class="value green" id="kPeriodRevenue">৳0</div><div class="sub">ডেট সিলেক্ট করলে ওই ডেটের সেলের টাকা এখানে আসবে</div></div>
       <div class="card"><div class="label">Stock In · Selected Period</div><div class="value green" id="kStockIn">0</div><div class="sub">Units received</div></div>
       <div class="card"><div class="label">Outbound · Selected Period</div><div class="value" id="kOutbound">0</div><div class="sub">Units dispatched</div></div>
-      <div class="card"><div class="label">Returns · Selected Period</div><div class="value green" id="kReturns">0</div><div class="sub">Units returned</div></div>
+      <div class="card"><div class="label">Returns · Selected Period</div><div class="value red" id="kReturns">0</div><div class="sub">Units returned</div></div>
       <div class="card"><div class="label">Others · Selected Period</div><div class="value" id="kOthers">0</div><div class="sub">Internal / other usage</div></div>
       <div class="card"><div class="label">Damage · Selected Period</div><div class="value red" id="kDamage">0</div><div class="sub">Damaged units</div></div>
       <div class="card"><div class="label">Adjustments · Selected Period</div><div class="value" id="kAdjust">0</div><div class="sub">Net movement</div></div>
@@ -260,38 +266,39 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
       <div class="card"><div class="label">Negative Stock Products</div><div class="value red" id="kNeg">0</div><div class="sub">Requires attention</div></div>
     </div>
     <div class="card filter-card">
-      <h3>Dashboard Date Filter</h3>
-      <div class="hint">Period movement changes with the selected range. Current stock always shows the latest balance.</div>
-      <div class="filter-row">
-        <div class="field"><label>Quick Range</label>
-          <select id="quickRange">
-            <option value="today">Today</option><option value="yesterday">Yesterday</option>
-            <option value="7">Last 7 Days</option><option value="30">Last 30 Days</option>
-            <option value="month" selected>This Month</option><option value="prevmonth">Previous Month</option><option value="custom">Custom Range</option>
-          </select>
+      <button class="filter-toggle" type="button" onclick="toggleFilter()"><span>Filter</span><span id="filterArrow">&#9662;</span></button>
+      <div id="filterBody" style="display:none;margin-top:12px">
+        <div class="hint">Period movement changes with the selected range. Current stock always shows the latest balance.</div>
+        <div class="filter-row">
+          <div class="field"><label>Quick Range</label>
+            <select id="quickRange">
+              <option value="today">Today</option><option value="yesterday">Yesterday</option>
+              <option value="7">Last 7 Days</option><option value="30">Last 30 Days</option>
+              <option value="month" selected>This Month</option><option value="prevmonth">Previous Month</option><option value="custom">Custom Range</option>
+            </select>
+          </div>
+          <div class="field"><label>From Date</label><input type="date" id="fromDate" disabled></div>
+          <div class="field"><label>To Date</label><input type="date" id="toDate" disabled></div>
+          <button class="btn-primary" onclick="applyFilter()">Apply Filter</button>
         </div>
-        <div class="field"><label>From Date</label><input type="date" id="fromDate" disabled></div>
-        <div class="field"><label>To Date</label><input type="date" id="toDate" disabled></div>
-        <button class="btn-primary" onclick="applyFilter()">Apply Filter</button>
       </div>
     </div>
-    <div class="charts">
-      <div class="card chart-card"><h3>Daily Stock In vs Outbound</h3><div class="hint" id="dailyRange">—</div><div class="chart-wrap" id="dailyChart"><div class="empty">Loading...</div></div></div>
-      <div class="card chart-card"><h3>Monthly Stock In vs Outbound</h3><div class="hint">Monthly movement in selected range</div><div class="chart-wrap" id="monthlyChart"><div class="empty">Loading...</div></div></div>
-    </div>
     <div class="charts" style="margin-top:16px">
+      <div class="card chart-card"><h3>Daily Sales (পিস)</h3><div class="hint">দিনে দিনে কত পিস সেল হলো — সেল বেশি হলে বার লম্বা, কম হলে ছোট</div><div class="chart-wrap" id="salesChart"><div class="empty">Loading...</div></div></div>
       <div class="card chart-card"><h3>Daily Revenue vs Profit (৳)</h3><div class="hint">ফিল্টার অনুযায়ী — কত টাকার বিক্রি, কত টাকা লাভ</div><div class="chart-wrap" id="profitChart"><div class="empty">Loading...</div></div></div>
+    </div>
+    <div class="charts" style="margin-top:16px">
       <div class="card chart-card"><h3>Product-wise Stock Value (৳)</h3><div class="hint">কোন প্রোডাক্টের কত টাকার মাল হাতে আছে</div><div class="chart-wrap tall" id="stockValueChart"><div class="empty">Loading...</div></div></div>
+      <div class="card chart-card"><h3>Product-wise Current Stock</h3><div class="hint">কোন প্রোডাক্ট কয়টা আছে — Stock by product, latest balance</div><div class="chart-wrap tall" id="productWise"><div class="empty">Loading products...</div></div></div>
     </div>
     <div class="charts" style="margin-top:16px">
-      <div class="card chart-card"><h3>Product-wise Current Stock</h3><div class="hint">Stock by product, latest balance</div><div class="chart-wrap tall" id="productWise"><div class="empty">Loading products...</div></div></div>
-      <div class="card chart-card"><h3>Transaction Type Distribution</h3><div class="hint">Movement by type in selected range</div><div class="chart-wrap" id="txnDist"><div class="empty">Loading...</div></div></div>
-    </div>
-    <div class="charts" style="margin-top:16px">
+      <div class="card chart-card"><h3>Transaction Type Distribution</h3><div class="hint">Movement by type in selected range — কত পিস গেল, কত এলো</div><div class="chart-wrap" id="txnDist"><div class="empty">Loading...</div></div></div>
       <div class="card chart-card"><h3>Return &amp; Damage Overview</h3><div class="hint">Returns and damage in selected range</div><div class="chart-wrap" id="returnDamage"><div class="empty">Returns 0, Damage 0.</div></div></div>
-      <div class="card chart-card"><h3>Stock Alerts <span class="badge green" style="margin-left:6px">Live</span></h3><div class="hint">Negative balances are allowed but need review.</div><div id="stockAlerts"><div class="empty">No alerts.</div></div><button class="btn-primary" style="margin-top:12px" onclick="showPage('stock')">Open Main Stock →</button></div>
     </div>
-    <div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Today's Net Profit</h3><div id="todayBox" class="hint">—</div></div>
+    <div class="charts" style="margin-top:16px">
+      <div class="card chart-card"><h3>Stock Alerts <span class="badge green" style="margin-left:6px">Live</span></h3><div class="hint">Negative balances are allowed but need review.</div><div id="stockAlerts"><div class="empty">No alerts.</div></div><button class="btn-primary" style="margin-top:12px" onclick="showPage('stock')">Open Main Stock →</button></div>
+      <div class="card chart-card"><h3>Today's Net Profit</h3><div id="todayBox" class="hint">—</div></div>
+    </div>
   </section>
 
   <!-- MAIN STOCK -->
@@ -497,7 +504,7 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 </div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbwf4lCuVu_u0LZ4J5IX1JOGWhyhOU7oH_xA53ZVQUYRKR0lJOdBM7pMrvpqWb2IqHLLYw/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwH7CdYOjxfrFZDloUrMZzJLm1rMsFNkC95cdVWx3KnKnKgMNVsXhnNW0RwMKmHOG74gA/exec';
 let products = [], historyData = null, dashData = null;
 let filterFrom = '', filterTo = '';
 const $ = id => document.getElementById(id);
@@ -579,6 +586,7 @@ function setQuickRange() {
 }
 $('quickRange').addEventListener('change', setQuickRange);
 function applyFilter() { filterFrom = $('fromDate').value; filterTo = $('toDate').value; loadDashboard(); }
+function toggleFilter() { const b = $('filterBody'), a = $('filterArrow'); const open = b.style.display !== 'none'; b.style.display = open ? 'none' : 'block'; if (a) a.innerHTML = open ? '&#9662;' : '&#9652;'; }
 function renderDashboard(d) {
   dashData = d;
   $('kTotalProducts').textContent = d.totalProducts;
@@ -586,7 +594,9 @@ function renderDashboard(d) {
   $('kTotalStock').textContent = d.totalStockQty;
   $('kTotalStockSub').textContent = d.totalStockQty + ' পিস মাল হাতে আছে — মোট ' + tk(d.stockValue) + ' টাকার';
   $('kStockValue').textContent = tk(d.stockValue);
-  $('kInvested').textContent = tk(d.totalInvested);
+  $('kRevenue').textContent = tk(d.totalRevenue || 0);
+  $('kPeriodRevenue').textContent = tk(d.periodRevenue || 0);
+  $('kPeriodProfit').textContent = tk(d.periodNetProfit != null ? d.periodNetProfit : (d.periodProfit || 0));
   $('kStockIn').textContent = d.periodStockIn || 0;
   $('kOutbound').textContent = d.periodOutbound || 0;
   $('kReturns').textContent = d.periodReturns || 0;
@@ -595,7 +605,7 @@ function renderDashboard(d) {
   $('kAdjust').textContent = d.periodAdjustments || 0;
   $('kLow').textContent = (d.lowStock || []).length;
   $('kNeg').textContent = (d.negativeStock || []).length;
-  $('dailyRange').textContent = (filterFrom || '—') + ' to ' + (filterTo || '—');
+  const dr = $('dailyRange'); if (dr) dr.textContent = (filterFrom || '—') + ' to ' + (filterTo || '—');
   $('todayBox').innerHTML = 'আজকের Outbound লাভ: <b>' + tk(d.todayOutboundProfit) + '</b> &nbsp;•&nbsp; Return: <b>' + tk(d.todayRefund) + '</b> &nbsp;•&nbsp; খরচ: <b>' + tk(d.todayExpense) + '</b> &nbsp;•&nbsp; আয়: <b>' + tk(d.todayIncome) + '</b><br>আজকের Net Profit = <b>' + tk(d.todayNetProfit) + '</b> &nbsp;•&nbsp; মোট Profit: <b>' + tk(d.totalProfit) + '</b>';
   $('rInvested').textContent = tk(d.totalInvested); $('rRevenue').textContent = tk(d.totalRevenue);
   $('rProfit').textContent = tk(d.totalProfit); $('rStockVal').textContent = tk(d.stockValue);
@@ -777,14 +787,11 @@ function renderCharts() {
   historyData.stockIn.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; byDay[d] = byDay[d] || { in: 0, out: 0 }; byDay[d].in += r.qty || 0; });
   historyData.outbound.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; byDay[d] = byDay[d] || { in: 0, out: 0 }; byDay[d].out += r.qty || 0; });
   const days = Object.keys(byDay).sort().slice(-31);
-  if (!days.length) { $('dailyChart').innerHTML = '<div class="empty">No data available for this period.</div>'; $('monthlyChart').innerHTML = '<div class="empty">No data available for this period.</div>'; $('profitChart').innerHTML = '<div class="empty">No sales yet.</div>'; return; }
-  // Daily — screenshot-er moto সবুজ Stock In, বাদামি Outbound, গ্রিড লাইনসহ
-  makeChart('daily', 'dailyChart', { type: 'bar', data: { labels: days, datasets: [{ label: 'Stock In', data: days.map(d => byDay[d].in), backgroundColor: CHART_GREEN, borderRadius: 3, maxBarThickness: 42 }, { label: 'Outbound', data: days.map(d => byDay[d].out), backgroundColor: CHART_TAN, borderRadius: 3, maxBarThickness: 42 }] }, options: JSON.parse(JSON.stringify(chartBase)) });
-  const byMonth = {};
-  historyData.stockIn.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; const m = d.slice(0, 7); byMonth[m] = byMonth[m] || { in: 0, out: 0 }; byMonth[m].in += r.qty || 0; });
-  historyData.outbound.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; const m = d.slice(0, 7); byMonth[m] = byMonth[m] || { in: 0, out: 0 }; byMonth[m].out += r.qty || 0; });
-  const months = Object.keys(byMonth).sort().slice(-6);
-  makeChart('monthly', 'monthlyChart', { type: 'bar', data: { labels: months, datasets: [{ label: 'Stock In', data: months.map(m => byMonth[m].in), backgroundColor: CHART_GREEN, borderRadius: 3, maxBarThickness: 90 }, { label: 'Outbound', data: months.map(m => byMonth[m].out), backgroundColor: CHART_TAN, borderRadius: 3, maxBarThickness: 90 }] }, options: JSON.parse(JSON.stringify(chartBase)) });
+  if (!days.length) { $('salesChart').innerHTML = '<div class="empty">No data available for this period.</div>'; $('profitChart').innerHTML = '<div class="empty">No sales yet.</div>'; return; }
+  // Daily Sales — দিনে দিনে কত পিস সেল: নিচে ডেট ডান দিকে যাবে, সেল অনুযায়ী পিলার বড়-ছোট হবে
+  const salesOpts = JSON.parse(JSON.stringify(chartBase));
+  salesOpts.plugins.tooltip.callbacks = { label: c => ' Sales: ' + c.parsed.y + ' পিস' };
+  makeChart('sales', 'salesChart', { type: 'bar', data: { labels: days, datasets: [{ label: 'Daily Sales (পিস)', data: days.map(d => byDay[d].out), backgroundColor: CHART_BLUE, borderRadius: 3, maxBarThickness: 42 }] }, options: salesOpts });
   // Daily Revenue vs Profit (৳) — history-র Outbound থেকে, টাকায়
   const byMoney = {};
   historyData.outbound.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; byMoney[d] = byMoney[d] || { revenue: 0, profit: 0 }; byMoney[d].revenue += Number(r.totalReceived) || 0; byMoney[d].profit += Number(r.profit) || 0; });
