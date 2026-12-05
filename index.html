@@ -118,7 +118,7 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 .badge.red { background: #fee2e2; color: #991b1b; }
 .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
 .prod { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
-.prod img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: #f1f5f9; }
+.prod img { width: 100%; aspect-ratio: 3 / 4; height: auto; object-fit: cover; border-radius: 8px; background: #f1f5f9; }
 .prod h4 { margin: 10px 0 4px; font-size: 15px; }
 .prod .cat { font-size: 12px; color: #2563eb; }
 .prod .row { display: flex; justify-content: space-between; font-size: 13px; color: #64748b; margin-top: 6px; }
@@ -143,6 +143,21 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 .prod-detail { display: grid; gap: 8px; margin-top: 12px; }
 .prod-detail .row { display: flex; justify-content: space-between; font-size: 14px; }
 .prod-detail .row span { color: #64748b; }
+/* ===== Login screen + Admins ===== */
+body.locked .sidebar, body.locked .main, body.locked .mobile-topbar { display: none !important; }
+#loginScreen { display: none; position: fixed; inset: 0; z-index: 200; background: #0f172a; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+body.locked #loginScreen { display: flex; }
+.login-card { background: #fff; border-radius: 14px; padding: 28px 24px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+.login-card h1 { font-size: 24px; text-align: center; color: #0f172a; }
+.login-card .login-sub { font-size: 13px; color: #64748b; text-align: center; margin-top: 4px; }
+.login-card .form-grid { margin-top: 20px; }
+.login-err { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 14px; line-height: 1.5; }
+.user-box { font-size: 12px; color: #cbd5e1; line-height: 1.6; padding: 0 4px 8px; }
+.user-box b { color: #fff; font-size: 13px; }
+.role-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #334155; color: #fff; }
+.role-badge.admin { background: #166534; }
+.role-badge.sub { background: #1d4ed8; }
+body.role-normal .btn-primary[type="submit"] { opacity: .55; }
 @media (max-width: 900px) {
   body { flex-direction: column; overflow-x: hidden; }
   /* Mobile: sidebar drawer hishebe lukano thakbe, menu button chaple khulbe */
@@ -174,7 +189,7 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
   .form-card { max-width: none; }
   .form-grid input, .form-grid select, .form-grid textarea { font-size: 16px; }
   .prod-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-  .prod img { height: 120px; }
+  .prod img { height: auto; aspect-ratio: 3 / 4; }
   table { min-width: 640px; }
   .btn-primary, .btn-refresh { min-height: 42px; }
   #repTabs button { flex: 1 1 45%; }
@@ -192,6 +207,33 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 </head>
 <body>
 
+<div id="loginScreen">
+  <div class="login-card">
+    <h1>Electro Vibe</h1>
+    <div class="login-sub">Inventory &amp; Stock Management</div>
+    <div id="loginFormWrap">
+      <form class="form-grid" id="formLogin">
+        <div><label>Email (Gmail) *</label><input id="loginEmail" type="email" required placeholder="you@gmail.com" autocomplete="username"></div>
+        <div><label>Password *</label><input id="loginPassword" type="password" required placeholder="Password" autocomplete="current-password"></div>
+        <button class="btn-primary" type="submit">Login</button>
+      </form>
+      <div class="login-err" id="loginErr"></div>
+      <p class="hint" style="text-align:center;margin-top:14px">You cannot open the Dashboard without logging in. If you forgot your password, ask an Admin to create a new one for you.</p>
+    </div>
+    <div id="firstAdminWrap" style="display:none">
+      <p class="hint" style="margin-bottom:6px">No Admin exists yet — first create your own Admin account. You will use this account to add everyone else later.</p>
+      <form class="form-grid" id="formFirstAdmin">
+        <div><label>Name *</label><input id="faName" required placeholder="Your name"></div>
+        <div><label>Email (Gmail) *</label><input id="faEmail" type="email" required placeholder="you@gmail.com"></div>
+        <div><label>Phone</label><input id="faPhone" placeholder="01XXXXXXXXX"></div>
+        <div><label>Address</label><input id="faAddress" placeholder="Address"></div>
+        <div><label>Password * (at least 6 characters)</label><input id="faPassword" type="password" required minlength="6" placeholder="Password"></div>
+        <button class="btn-primary" type="submit">Create First Admin</button>
+      </form>
+      <div class="login-err" id="faErr"></div>
+    </div>
+  </div>
+</div>
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 <div class="mobile-topbar">
   <button class="menu-btn" type="button" onclick="toggleSidebar()" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
@@ -205,7 +247,7 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
         <div class="brand-sub">Inventory &amp; Stock Management</div>
         <p>MANAGEMENT WORKSPACE</p>
       </div>
-      <button class="menu-btn" id="menuBtn" type="button" onclick="toggleSidebar()" aria-label="Menu" title="Sidebar ছোট / বড় করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+      <button class="menu-btn" id="menuBtn" type="button" onclick="toggleSidebar()" aria-label="Menu" title="Collapse / expand sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
     </div>
   </div>
   <div class="side-scroll">
@@ -229,10 +271,11 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
     <button data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M3 21h18"/><path d="M7 17V10"/><path d="M12 17V4"/><path d="M17 17v-7"/></svg> Reports</button>
     <button data-page="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 3"/></svg> Entry History</button>
     <button data-page="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M5 3h14v18l-2-1.5L15 21l-2-1.5L11 21l-2-1.5L7 21l-2-1.5V3z"/><path d="M9 8h6"/><path d="M9 12h6"/></svg> Activity Log</button>
+    <button data-page="admins" id="adminNavBtn" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Admins</button>
     <button data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</button>
   </nav>
   </div>
-  <div class="side-foot"><button onclick="window.print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:middle;flex-shrink:0"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg> Install / Add to Home Screen</button><button style="margin-top:8px;background:#166534;border-color:#15803d" onclick="openSheetPopup()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:middle;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg> Google Sheet</button><p style="font-size:11px;color:#64748b;text-align:center;margin-top:10px;line-height:1.6">Version 2.0.0<br>Google Sheets Database</p></div>
+  <div class="side-foot"><div class="user-box" id="userBox"></div><button style="margin-bottom:8px" onclick="logout()">Logout</button><button onclick="window.print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:middle;flex-shrink:0"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg> Install / Add to Home Screen</button><button style="margin-top:8px;background:#166534;border-color:#15803d" onclick="openSheetPopup()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:middle;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg> Google Sheet</button><p style="font-size:11px;color:#64748b;text-align:center;margin-top:10px;line-height:1.6">Version 2.0.0<br>Google Sheets Database</p></div>
 </aside>
 
 <main class="main">
@@ -250,10 +293,10 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
     <div class="kpi-grid">
       <div class="card"><div class="label">Total Active Products</div><div class="value" id="kTotalProducts">0</div><div class="sub" id="kTotalProductsSub">Active product catalog</div></div>
       <div class="card"><div class="label">Total Current Stock</div><div class="value" id="kTotalStock">0</div><div class="sub" id="kTotalStockSub">Latest ledger balance</div></div>
-      <div class="card"><div class="label">Total Stock Value</div><div class="value lightgreen" id="kStockValue">৳0</div><div class="sub">হাতে থাকা সব মালের মোট দাম (cost price)</div></div>
-      <div class="card"><div class="label">Total Sell</div><div class="value green" id="kRevenue">৳0</div><div class="sub">এ পর্যন্ত সেল থেকে মোট কত টাকা আসলো</div></div>
-      <div class="card"><div class="label">Profit · Selected Period</div><div class="value green" id="kPeriodProfit">৳0</div><div class="sub">সেলের পর কত এক্সট্রা পাইলেন — ওই ডেটের</div></div>
-      <div class="card"><div class="label">Sell · Selected Period</div><div class="value green" id="kPeriodRevenue">৳0</div><div class="sub">ডেট সিলেক্ট করলে ওই ডেটের সেলের টাকা এখানে আসবে</div></div>
+      <div class="card"><div class="label">Total Stock Value</div><div class="value lightgreen" id="kStockValue">৳0</div><div class="sub">Total value of all stock in hand (cost price)</div></div>
+      <div class="card"><div class="label">Total Sell</div><div class="value green" id="kRevenue">৳0</div><div class="sub">Total money received from sales so far</div></div>
+      <div class="card"><div class="label">Profit · Selected Period</div><div class="value green" id="kPeriodProfit">৳0</div><div class="sub">Extra money earned after sales — for the selected dates</div></div>
+      <div class="card"><div class="label">Sell · Selected Period</div><div class="value green" id="kPeriodRevenue">৳0</div><div class="sub">Select dates and the sales amount for those dates will show here</div></div>
       <div class="card"><div class="label">Stock In · Selected Period</div><div class="value green" id="kStockIn">0</div><div class="sub">Units received</div></div>
       <div class="card"><div class="label">Outbound · Selected Period</div><div class="value" id="kOutbound">0</div><div class="sub">Units dispatched</div></div>
       <div class="card"><div class="label">Returns · Selected Period</div><div class="value red" id="kReturns">0</div><div class="sub">Units returned</div></div>
@@ -284,15 +327,15 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
       </div>
     </div>
     <div class="charts" style="margin-top:16px">
-      <div class="card chart-card"><h3>Daily Sales (পিস)</h3><div class="hint">দিনে দিনে কত পিস সেল হলো — সেল বেশি হলে বার লম্বা, কম হলে ছোট</div><div class="chart-wrap" id="salesChart"><div class="empty">Loading...</div></div></div>
-      <div class="card chart-card"><h3>Daily Revenue vs Profit (৳)</h3><div class="hint">ফিল্টার অনুযায়ী — কত টাকার বিক্রি, কত টাকা লাভ</div><div class="chart-wrap" id="profitChart"><div class="empty">Loading...</div></div></div>
+      <div class="card chart-card"><h3>Daily Sales (pcs)</h3><div class="hint">How many pcs were sold each day — a taller bar means more sales, a shorter bar means fewer</div><div class="chart-wrap" id="salesChart"><div class="empty">Loading...</div></div></div>
+      <div class="card chart-card"><h3>Daily Revenue vs Profit (৳)</h3><div class="hint">As per the filter — how much was sold and how much profit was made</div><div class="chart-wrap" id="profitChart"><div class="empty">Loading...</div></div></div>
     </div>
     <div class="charts" style="margin-top:16px">
-      <div class="card chart-card"><h3>Product-wise Stock Value (৳)</h3><div class="hint">কোন প্রোডাক্টের কত টাকার মাল হাতে আছে</div><div class="chart-wrap tall" id="stockValueChart"><div class="empty">Loading...</div></div></div>
-      <div class="card chart-card"><h3>Product-wise Current Stock</h3><div class="hint">কোন প্রোডাক্ট কয়টা আছে — Stock by product, latest balance</div><div class="chart-wrap tall" id="productWise"><div class="empty">Loading products...</div></div></div>
+      <div class="card chart-card"><h3>Product-wise Stock Value (৳)</h3><div class="hint">How much stock value each product has in hand</div><div class="chart-wrap tall" id="stockValueChart"><div class="empty">Loading...</div></div></div>
+      <div class="card chart-card"><h3>Product-wise Current Stock</h3><div class="hint">How many pcs of each product are in stock — Stock by product, latest balance</div><div class="chart-wrap tall" id="productWise"><div class="empty">Loading products...</div></div></div>
     </div>
     <div class="charts" style="margin-top:16px">
-      <div class="card chart-card"><h3>Transaction Type Distribution</h3><div class="hint">Movement by type in selected range — কত পিস গেল, কত এলো</div><div class="chart-wrap" id="txnDist"><div class="empty">Loading...</div></div></div>
+      <div class="card chart-card"><h3>Transaction Type Distribution</h3><div class="hint">Movement by type in selected range — how many pcs went out, how many came in</div><div class="chart-wrap" id="txnDist"><div class="empty">Loading...</div></div></div>
       <div class="card chart-card"><h3>Return &amp; Damage Overview</h3><div class="hint">Returns and damage in selected range</div><div class="chart-wrap" id="returnDamage"><div class="empty">Returns 0, Damage 0.</div></div></div>
     </div>
     <div class="charts" style="margin-top:16px">
@@ -303,119 +346,119 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 
   <!-- MAIN STOCK -->
   <section class="page" id="page-stock">
-    <div class="card"><h3 style="margin-bottom:12px">Main Stock — সব প্রোডাক্টের বর্তমান স্টক</h3>
+    <div class="card"><h3 style="margin-bottom:12px">Main Stock — Current stock of all products</h3>
     <div class="table-wrap" style="border:0;padding:0"><table><thead><tr><th>Image</th><th>Product</th><th>Category</th><th>Stock</th><th>Cost / pc</th><th>Wholesale / Retail</th><th>Stock Value</th><th>Status</th></tr></thead><tbody id="stockTable"></tbody></table></div></div>
   </section>
 
   <!-- PRODUCTS -->
   <section class="page" id="page-products">
     <button class="btn-primary" style="margin-bottom:16px" onclick="showPage('addProduct')">+ Add Product</button>
-    <input class="search" id="searchBox" placeholder="নাম দিয়ে খুঁজুন...">
+    <input class="search" id="searchBox" placeholder="Search by name...">
     <div class="prod-grid" id="prodGrid"></div>
   </section>
 
   <!-- ADD PRODUCT -->
   <section class="page" id="page-addProduct">
-    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>নতুন Product যোগ করুন</h3>
+    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>Add New Product</h3>
       <form class="form-grid" id="formAddProduct">
-        <div><label>Product Name *</label><input id="apName" required placeholder="যেমন: AirPods Pro / Charger 25W"></div>
+        <div><label>Product Name *</label><input id="apName" required placeholder="e.g. AirPods Pro / Charger 25W"></div>
         <div><label>Category</label><select id="apCategory"><option>Mobile Accessories</option><option>Charger &amp; Cable</option><option>Audio</option><option>Gadgets</option><option>Electronics</option><option>Others</option></select></div>
-        <div><label>নিজের Category (যদি উপরের list-এ না থাকে)</label><input id="apCustomCat" placeholder="ঐচ্ছিক"></div>
-        <div><label>Wholesale Price (৳ প্রতি পিস) — হোলসেল</label><input id="apWholesalePrice" type="number" min="0" step="0.01" value="0"></div>
-        <div><label>Retail Price (৳ প্রতি পিস) — খুচরা সেল</label><input id="apRetailPrice" type="number" min="0" step="0.01" value="0"></div>
-        <div><label>Product ছবি — Upload only (ঐচ্ছিক)</label><input id="apImage" type="file" accept="image/*">
-          <span class="hint">ছবি না দিলেও প্রোডাক্ট সেভ হবে। ছবি দিলে সেটা অটো তোমার Google Drive-এ সেভ হবে। Drive লিংক দেওয়ার অপশন নেই।</span>
+        <div><label>Your own Category (if not in the list above)</label><input id="apCustomCat" placeholder="Optional"></div>
+        <div><label>Wholesale Price (৳ per pc)</label><input id="apWholesalePrice" type="number" min="0" step="0.01" value="0"></div>
+        <div><label>Retail Price (৳ per pc)</label><input id="apRetailPrice" type="number" min="0" step="0.01" value="0"></div>
+        <div><label>Product image — Upload only (optional)</label><input id="apImage" type="file" accept="image/*">
+          <span class="hint">The product will save even without an image. If you add an image, it will auto-save to your Google Drive. There is no option to give a Drive link.</span>
           <img class="preview" id="apPreview" style="display:none" alt="preview"></div>
-        <button class="btn-primary" type="submit">Product Save করুন</button>
+        <button class="btn-primary" type="submit">Save Product</button>
       </form>
     </div>
   </section>
 
   <!-- STOCK IN -->
   <section class="page" id="page-stockIn">
-    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>Stock In — নতুন মাল আসলো</h3>
+    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>Stock In — New stock arrived</h3>
       <form class="form-grid" id="formStockIn">
         <div><label>Product *</label><select id="siProduct" required></select><img id="siThumb" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;margin-top:8px" alt=""></div>
-        <div><label>Qty (কয় পিস) *</label><input id="siQty" type="number" min="1" step="1" required placeholder="যেমন: 20"></div>
-        <div><label>Product Cost (৳) — পণ্যের দাম</label><input id="siProductCost" type="number" min="0" step="0.01" placeholder="0"></div>
-        <div><label>Transport / ভাড়া (৳)</label><input id="siTransportCost" type="number" min="0" step="0.01" placeholder="0"></div>
-        <div><label>Other Cost (৳) — অন্য খরচ থাকলে</label><input id="siOtherCost" type="number" min="0" step="0.01" placeholder="0"></div>
-        <div><label>Total Cost (৳) — মোট খরচ (অটো যোগ হবে) *</label><input id="siCost" type="number" min="0" step="0.01" required placeholder="0" readonly></div>
-        <div class="calc" id="siCalc">Qty আর খরচ দিলে এখানে মোট খরচ আর প্রতি পিসের cost দেখাবে।</div>
-        <div class="hint">হিসাব: Total Cost = পণ্যের দাম + ভাড়া + অন্য খরচ। প্রতি পিসের Cost = Total Cost ÷ Qty — সেটা অটো প্রোডাক্টে সেভ হবে।</div>
-        <div><label>Note</label><input id="siNote" placeholder="ঐচ্ছিক — supplier / চালান নম্বর"></div>
-        <button class="btn-primary" type="submit">Stock In Save করুন</button>
+        <div><label>Qty (how many pcs) *</label><input id="siQty" type="number" min="1" step="1" required placeholder="e.g. 20"></div>
+        <div><label>Product Cost (৳) — Product price</label><input id="siProductCost" type="number" min="0" step="0.01" placeholder="0"></div>
+        <div><label>Transport / Rent (৳)</label><input id="siTransportCost" type="number" min="0" step="0.01" placeholder="0"></div>
+        <div><label>Other Cost (৳) — If there are other costs</label><input id="siOtherCost" type="number" min="0" step="0.01" placeholder="0"></div>
+        <div><label>Total Cost (৳) — Total cost (auto-added) *</label><input id="siCost" type="number" min="0" step="0.01" required placeholder="0" readonly></div>
+        <div class="calc" id="siCalc">Enter Qty and costs and the total cost and per-pc cost will show here.</div>
+        <div class="hint">Calculation: Total Cost = Product price + Transport + Other costs. Cost per pc = Total Cost ÷ Qty — it will auto-save on the product.</div>
+        <div><label>Note</label><input id="siNote" placeholder="Optional — supplier / invoice number"></div>
+        <button class="btn-primary" type="submit">Save Stock In</button>
       </form>
     </div>
   </section>
 
   <!-- OUTBOUND -->
   <section class="page" id="page-outbound">
-    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M12 21V9"/><path d="M6 13l6-6 6 6"/><path d="M4 3h16"/></svg>Outbound — বিক্রি / মাল গেল</h3>
+    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M12 21V9"/><path d="M6 13l6-6 6 6"/><path d="M4 3h16"/></svg>Outbound — Sales / stock went out</h3>
       <form class="form-grid" id="formOutbound">
         <div><label>Product *</label><select id="obProduct" required></select><img id="obThumb" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;margin-top:8px" alt=""></div>
-        <div><label>Sale Type *</label><select id="obSaleType"><option value="Retail">Retail — খুচরা সেল</option><option value="Wholesale">Wholesale — হোলসেল</option></select></div>
+        <div><label>Sale Type *</label><select id="obSaleType"><option value="Retail">Retail</option><option value="Wholesale">Wholesale</option></select></div>
         <div class="hint" id="obInfo"></div>
-        <div><label>Qty (কয় পিস) *</label><input id="obQty" type="number" min="1" step="1" required placeholder="যেমন: 5"></div>
-        <div><label>Price / পিস (৳) — এই সেলের দাম</label><input id="obPrice" type="number" min="0" step="0.01" placeholder="0"></div>
-        <div><label>Total Received (৳) — মোট কত টাকা পেলেন *</label><input id="obReceived" type="number" min="0" step="0.01" required placeholder="যেমন: 2500"></div>
-        <div class="calc" id="obCalc">Qty আর Received দিলে এখানে প্রতি পিস বিক্রি আর লাভ দেখাবে।</div>
-        <div><label>Note</label><input id="obNote" placeholder="ঐচ্ছিক — কাস্টমার / অর্ডার"></div>
-        <button class="btn-primary" type="submit">Outbound Save করুন</button>
+        <div><label>Qty (how many pcs) *</label><input id="obQty" type="number" min="1" step="1" required placeholder="e.g. 5"></div>
+        <div><label>Price / pc (৳) — Price for this sale</label><input id="obPrice" type="number" min="0" step="0.01" placeholder="0"></div>
+        <div><label>Total Received (৳) — Total amount received *</label><input id="obReceived" type="number" min="0" step="0.01" required placeholder="e.g. 2500"></div>
+        <div class="calc" id="obCalc">Enter Qty and Received and the per-pc sale price and profit will show here.</div>
+        <div><label>Note</label><input id="obNote" placeholder="Optional — Customer / Order"></div>
+        <button class="btn-primary" type="submit">Save Outbound</button>
       </form>
     </div>
   </section>
 
   <!-- RETURN -->
   <section class="page" id="page-returns">
-    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Return — মাল ফেরত আসলো</h3>
+    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Return — Stock came back</h3>
       <form class="form-grid" id="formReturn">
         <div><label>Product *</label><select id="rtProduct" required></select><img id="rtThumb" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;margin-top:8px" alt=""></div>
-        <div><label>Qty (কয় পিস) *</label><input id="rtQty" type="number" min="1" step="1" required></div>
+        <div><label>Qty (how many pcs) *</label><input id="rtQty" type="number" min="1" step="1" required></div>
         <div><label>Amount Refunded (৳)</label><input id="rtRefund" type="number" min="0" step="0.01" value="0"></div>
-        <div><label>Reason</label><input id="rtReason" placeholder="যেমন: Damage / Wrong item"></div>
-        <div><label>Note</label><input id="rtNote" placeholder="ঐচ্ছিক"></div>
-        <button class="btn-primary" type="submit">Return Save করুন</button>
+        <div><label>Reason</label><input id="rtReason" placeholder="e.g. Damage / Wrong item"></div>
+        <div><label>Note</label><input id="rtNote" placeholder="Optional"></div>
+        <button class="btn-primary" type="submit">Save Return</button>
       </form>
     </div>
   </section>
 
   <!-- OTHERS -->
   <section class="page" id="page-others">
-    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg>Others — খরচ / আয়</h3>
+    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg>Others — Expense / Income</h3>
       <form class="form-grid" id="formOthers">
         <div><label>Type *</label><select id="otType"><option>Expense</option><option>Income</option></select></div>
-        <div><label>Category</label><input id="otCategory" placeholder="যেমন: Delivery / Shop Rent / Extra Income"></div>
+        <div><label>Category</label><input id="otCategory" placeholder="e.g. Delivery / Shop Rent / Extra Income"></div>
         <div><label>Amount (৳) *</label><input id="otAmount" type="number" min="0" step="0.01" required></div>
-        <div><label>Note</label><input id="otNote" placeholder="ঐচ্ছিক"></div>
-        <button class="btn-primary" type="submit">Save করুন</button>
+        <div><label>Note</label><input id="otNote" placeholder="Optional"></div>
+        <button class="btn-primary" type="submit">Save</button>
       </form>
     </div>
   </section>
 
   <!-- DAMAGE -->
   <section class="page" id="page-damage">
-    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Damage — নষ্ট / ভাঙা মাল</h3>
+    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Damage — Spoiled / broken stock</h3>
       <form class="form-grid" id="formDamage">
         <div><label>Product *</label><select id="dmProduct" required></select><img id="dmThumb" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;margin-top:8px" alt=""></div>
-        <div><label>Qty (কয় পিস) *</label><input id="dmQty" type="number" min="1" step="1" required></div>
-        <div><label>Reason</label><input id="dmReason" placeholder="যেমন: Broken / Water damage"></div>
-        <div><label>Note</label><input id="dmNote" placeholder="ঐচ্ছিক"></div>
-        <button class="btn-primary" type="submit">Damage Save করুন</button>
+        <div><label>Qty (how many pcs) *</label><input id="dmQty" type="number" min="1" step="1" required></div>
+        <div><label>Reason</label><input id="dmReason" placeholder="e.g. Broken / Water damage"></div>
+        <div><label>Note</label><input id="dmNote" placeholder="Optional"></div>
+        <button class="btn-primary" type="submit">Save Damage</button>
       </form>
-      <p class="hint" style="margin-top:12px">Damage দিলে স্টক থেকে কমে যাবে, বিক্রি হিসাবে ধরা হবে না।</p>
+      <p class="hint" style="margin-top:12px">Damage will reduce the stock and will not count as a sale.</p>
     </div>
   </section>
 
   <!-- ADJUSTMENT -->
   <section class="page" id="page-adjustment">
-    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>Stock Adjustment — স্টক ঠিক করা</h3>
+    <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>Stock Adjustment — Correct stock</h3>
       <form class="form-grid" id="formAdjust">
         <div><label>Product *</label><select id="ajProduct" required></select><img id="ajThumb" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;margin-top:8px" alt=""></div>
-        <div><label>Type *</label><select id="ajType"><option value="Add">Add — স্টক বাড়বে</option><option value="Remove">Remove — স্টক কমবে</option></select></div>
-        <div><label>Qty (কয় পিস) *</label><input id="ajQty" type="number" min="1" step="1" required></div>
-        <div><label>Reason</label><input id="ajReason" placeholder="যেমন: Counting mistake / Found extra"></div>
-        <button class="btn-primary" type="submit">Adjustment Save করুন</button>
+        <div><label>Type *</label><select id="ajType"><option value="Add">Add — Stock will increase</option><option value="Remove">Remove — Stock will decrease</option></select></div>
+        <div><label>Qty (how many pcs) *</label><input id="ajQty" type="number" min="1" step="1" required></div>
+        <div><label>Reason</label><input id="ajReason" placeholder="e.g. Counting mistake / Found extra"></div>
+        <button class="btn-primary" type="submit">Save Adjustment</button>
       </form>
     </div>
   </section>
@@ -423,13 +466,13 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
   <!-- REPORTS — Daily, Monthly, Product-wise, Stock, Profit/Loss, Return & Damage -->
   <section class="page" id="page-reports">
     <div class="kpi-grid">
-      <div class="card"><div class="label">Total Invested</div><div class="value" id="rInvested">৳0</div><div class="sub">এ পর্যন্ত মোট খরচ</div></div>
-      <div class="card"><div class="label">Total Revenue</div><div class="value" id="rRevenue">৳0</div><div class="sub">এ পর্যন্ত মোট বিক্রি</div></div>
+      <div class="card"><div class="label">Total Invested</div><div class="value" id="rInvested">৳0</div><div class="sub">Total cost so far</div></div>
+      <div class="card"><div class="label">Total Revenue</div><div class="value" id="rRevenue">৳0</div><div class="sub">Total sales so far</div></div>
       <div class="card"><div class="label">Total Profit</div><div class="value green" id="rProfit">৳0</div><div class="sub">Profit − Return − Expense + Income</div></div>
-      <div class="card"><div class="label">Stock Value</div><div class="value" id="rStockVal">৳0</div><div class="sub">Cost price হিসাবে</div></div>
+      <div class="card"><div class="label">Stock Value</div><div class="value" id="rStockVal">৳0</div><div class="sub">At cost price</div></div>
     </div>
     <div class="card filter-card">
-      <h3>Report Filter</h3><div class="hint">Date বেছে Apply করলে সব রিপোর্ট ওই period-এর হবে।</div>
+      <h3>Report Filter</h3><div class="hint">Pick dates and Apply — all reports will show that period.</div>
       <div class="filter-row">
         <div class="field"><label>From Date</label><input type="date" id="repFrom"></div>
         <div class="field"><label>To Date</label><input type="date" id="repTo"></div>
@@ -447,18 +490,18 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
         <button class="btn-refresh" data-rep="return"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:middle;flex-shrink:0"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg> Return &amp; Damage</button>
       </div>
     </div>
-    <div id="rep-daily" class="card rep-panel"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>Daily Report — দিন অনুযায়ী বিক্রি ও লাভ</h3><div class="table-wrap" style="border:0;padding:0;margin-top:12px"><table><thead><tr><th>Date</th><th>Stock In</th><th>Outbound</th><th>Revenue</th><th>Profit</th><th>Return</th><th>Expense</th><th>Net Profit</th></tr></thead><tbody id="repDailyBody"></tbody></table></div></div>
-    <div id="rep-sales" class="card rep-panel" style="display:none"><h3>Sales Details — প্রতিটা বিক্রির আসল দাম ও লাভ</h3><div class="hint" style="margin-top:6px">হোলসেলের দাম একেক দিন একেক রকম হলেও প্রতিটা বিক্রি ওই দিনের আসল দাম, cost আর লাভসহ সেভ থাকে। Daily Report-এ ওই দিনের মোট Net Profit দেখা যাবে।</div><div class="table-wrap" style="border:0;padding:0;margin-top:12px"><table><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>Price / pc</th><th>Cost / pc</th><th>Received</th><th>Profit</th></tr></thead><tbody id="repSalesBody"></tbody></table></div></div>
-    <div id="rep-monthly" class="card rep-panel" style="display:none"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h3"/><path d="M8 18h3"/></svg>Monthly Report — মাস অনুযায়ী</h3><div class="table-wrap" style="border:0;padding:0;margin-top:12px"><table><thead><tr><th>Month</th><th>Stock In</th><th>Outbound</th><th>Revenue</th><th>Profit</th><th>Return</th><th>Expense</th><th>Net Profit</th></tr></thead><tbody id="repMonthlyBody"></tbody></table></div></div>
+    <div id="rep-daily" class="card rep-panel"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>Daily Report — Sales and profit by day</h3><div class="table-wrap" style="border:0;padding:0;margin-top:12px"><table><thead><tr><th>Date</th><th>Stock In</th><th>Outbound</th><th>Revenue</th><th>Profit</th><th>Return</th><th>Expense</th><th>Net Profit</th></tr></thead><tbody id="repDailyBody"></tbody></table></div></div>
+    <div id="rep-sales" class="card rep-panel" style="display:none"><h3>Sales Details — Actual price and profit of every sale</h3><div class="hint" style="margin-top:6px">Even if the wholesale price varies day to day, every sale is saved with that day's actual price, cost and profit. The Daily Report shows that day's total Net Profit.</div><div class="table-wrap" style="border:0;padding:0;margin-top:12px"><table><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>Price / pc</th><th>Cost / pc</th><th>Received</th><th>Profit</th></tr></thead><tbody id="repSalesBody"></tbody></table></div></div>
+    <div id="rep-monthly" class="card rep-panel" style="display:none"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h3"/><path d="M8 18h3"/></svg>Monthly Report — By month</h3><div class="table-wrap" style="border:0;padding:0;margin-top:12px"><table><thead><tr><th>Month</th><th>Stock In</th><th>Outbound</th><th>Revenue</th><th>Profit</th><th>Return</th><th>Expense</th><th>Net Profit</th></tr></thead><tbody id="repMonthlyBody"></tbody></table></div></div>
     <div id="rep-product" class="card rep-panel" style="display:none"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2 1.5 3 3 3"/><path d="M17 6h3a1 1 0 0 1 1 1c0 2-1.5 3-3 3"/></svg>Product-wise Report — Best Seller / Slow / Dead Stock</h3><div class="table-wrap" style="border:0;padding:0;margin-top:12px"><table><thead><tr><th>Product</th><th>Sold</th><th>Revenue</th><th>Profit</th><th>Stock</th><th>Stock Value</th><th>Return</th><th>Damage</th><th>Status</th></tr></thead><tbody id="repProductBody"></tbody></table></div></div>
-    <div id="rep-stock" class="card rep-panel" style="display:none"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>Stock Report — বর্তমান স্টক ও ভ্যালু</h3><div class="table-wrap" style="border:0;padding:0;margin-top:12px"><table><thead><tr><th>Image</th><th>Product</th><th>Stock</th><th>Cost / pc</th><th>Stock Value</th><th>Sold</th><th>Status</th></tr></thead><tbody id="repStockBody"></tbody></table></div></div>
+    <div id="rep-stock" class="card rep-panel" style="display:none"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>Stock Report — Current stock and value</h3><div class="table-wrap" style="border:0;padding:0;margin-top:12px"><table><thead><tr><th>Image</th><th>Product</th><th>Stock</th><th>Cost / pc</th><th>Stock Value</th><th>Sold</th><th>Status</th></tr></thead><tbody id="repStockBody"></tbody></table></div></div>
     <div id="rep-pl" class="card rep-panel" style="display:none"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Profit / Loss Report</h3><div id="repPLBody" style="margin-top:12px"></div></div>
     <div id="rep-return" class="card rep-panel" style="display:none"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Return &amp; Damage Report</h3><div class="table-wrap" style="border:0;padding:0;margin-top:12px"><table><thead><tr><th>Product</th><th>Return Qty</th><th>Refund</th><th>Damage Qty</th><th>Damage Loss</th></tr></thead><tbody id="repReturnBody"></tbody></table></div></div>
   </section>
 
   <!-- HISTORY -->
   <section class="page" id="page-history">
-    <h3 style="margin-bottom:12px">Entry History — সর্বশেষ ৫০টা করে</h3>
+    <h3 style="margin-bottom:12px">Entry History — Latest 50 of each</h3>
     <div class="card" style="margin-bottom:16px"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>Stock In</h3><div class="table-wrap" style="border:0;padding:0"><table><thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Total Cost</th><th>Per Piece</th><th>Note</th></tr></thead><tbody id="histStockIn"></tbody></table></div></div>
     <div class="card" style="margin-bottom:16px"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M12 21V9"/><path d="M6 13l6-6 6 6"/><path d="M4 3h16"/></svg>Outbound</h3><div class="table-wrap" style="border:0;padding:0"><table><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>Received</th><th>Profit</th><th>Note</th></tr></thead><tbody id="histOutbound"></tbody></table></div></div>
     <div class="card" style="margin-bottom:16px"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Returns</h3><div class="table-wrap" style="border:0;padding:0"><table><thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Refund</th><th>Reason</th></tr></thead><tbody id="histReturns"></tbody></table></div></div>
@@ -468,14 +511,32 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 
   <!-- ACTIVITY -->
   <section class="page" id="page-activity">
-    <div class="card"><h3 style="margin-bottom:12px">Activity Log — সব এন্ট্রি নতুন আগে</h3><div class="table-wrap" style="border:0;padding:0"><table><thead><tr><th>Date</th><th>Type</th><th>Product / Category</th><th>Qty</th><th>Amount</th></tr></thead><tbody id="activityTable"></tbody></table></div></div>
+    <div class="card"><h3 style="margin-bottom:12px">Activity Log — All entries, newest first</h3><div class="table-wrap" style="border:0;padding:0"><table><thead><tr><th>Date</th><th>Type</th><th>Product / Category</th><th>Qty</th><th>Amount</th></tr></thead><tbody id="activityTable"></tbody></table></div></div>
+  </section>
+
+  <!-- ADMINS -->
+  <section class="page" id="page-admins">
+    <div class="card form-card" style="margin-bottom:16px"><h3>Create Admin — Add a new member</h3>
+      <p class="hint" style="margin-bottom:14px">Create the Gmail + Password here for the person you want to give access to. They will log in with that Gmail and Password. Their Role will decide what they can do.</p>
+      <form class="form-grid" id="formCreateAdmin">
+        <div><label>Name *</label><input id="caName" required placeholder="Member's name"></div>
+        <div><label>Email (Gmail) *</label><input id="caEmail" type="email" required placeholder="member@gmail.com"></div>
+        <div><label>Phone</label><input id="caPhone" placeholder="01XXXXXXXXX"></div>
+        <div><label>Address</label><input id="caAddress" placeholder="Address"></div>
+        <div><label>Role *</label><select id="caRole"><option value="Normal">Normal — Can only view, cannot save anything</option><option value="Sub-Admin">Sub-Admin — Can do Stock In / Outbound / Return, cannot create Admins</option><option value="Admin">Admin — Can do everything</option></select></div>
+        <div><label>Password * (at least 6 characters)</label><input id="caPassword" type="password" required minlength="6" placeholder="Password"></div>
+        <button class="btn-primary" type="submit">Create Admin</button>
+      </form>
+    </div>
+    <div class="card"><h3 style="margin-bottom:12px">All Admins / Members</h3>
+    <div class="table-wrap" style="border:0;padding:0"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Role</th><th>Created</th><th></th></tr></thead><tbody id="adminTable"></tbody></table></div></div>
   </section>
 
   <!-- SETTINGS -->
   <section class="page" id="page-settings">
     <div class="card form-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;vertical-align:middle;flex-shrink:0"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</h3>
-      <p class="hint">Database: Google Sheet — Electro Vibe (Database &amp; Stock Management)<br>Low Stock threshold: ৫ পিস বা কম<br>Images: Google Drive — "Electro Vibe - Product Images" ফোল্ডারে অটো সেভ হয়।<br><br>API Status: <b id="apiStatus">—</b></p>
-      <p class="hint" style="margin-top:12px">Apps Script-এ কোনো change করলে Deploy &gt; Manage deployments &gt; New version করতে হবে।</p>
+      <p class="hint">Database: Google Sheet — Electro Vibe (Database &amp; Stock Management)<br>Low Stock threshold: 5 pcs or less<br>Images: Google Drive — auto-saved in the "Electro Vibe - Product Images" folder.<br><br>API Status: <b id="apiStatus">—</b></p>
+      <p class="hint" style="margin-top:12px">If you change anything in Apps Script, go to Deploy &gt; Manage deployments &gt; New version.</p>
     </div>
   </section>
 </main>
@@ -483,7 +544,7 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
 <div class="sheet-modal" id="sheetModal" onclick="if(event.target===this) closeSheetPopup()">
   <div class="sheet-modal-box">
     <h3>Open Google Sheet</h3>
-    <p>Report backend — Google Sheets Database. নিচের লিংকটা তোমার শিটের লিংক, চাইলে বদলে দিতে পারো।</p>
+    <p>Report backend — Google Sheets Database. The link below is your Sheet link; you can change it if you want.</p>
     <input id="sheetLinkInput" type="text" value="https://docs.google.com/spreadsheets/d/16ox3u_Qo7S7Ea8wl7DW3Hd7CXxlNlMvfLcejWDn24Ws/edit?gid=1226523288#gid=1226523288">
     <div class="sheet-modal-actions">
       <button type="button" onclick="closeSheetPopup()">Cancel</button>
@@ -497,20 +558,63 @@ th { color: #64748b; font-size: 12px; font-weight: 600; }
     <div class="hint" id="prodModalCat"></div>
     <div id="prodModalBody"></div>
     <div class="sheet-modal-actions">
-      <button type="button" onclick="closeProductModal()">বন্ধ করুন</button>
-      <button type="button" class="btn-danger" id="prodDeleteBtn" onclick="askDeleteProduct()">Delete করুন</button>
+      <button type="button" onclick="closeProductModal()">Close</button>
+      <button type="button" class="btn-refresh" id="prodEditBtn" onclick="startEditProduct()">Edit</button>
+      <button type="button" class="btn-primary" id="prodSaveBtn" style="display:none" onclick="saveProductEdit()">Save</button>
+      <button type="button" class="btn-danger" id="prodDeleteBtn" onclick="askDeleteProduct()">Delete</button>
     </div>
   </div>
 </div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbwH7CdYOjxfrFZDloUrMZzJLm1rMsFNkC95cdVWx3KnKnKgMNVsXhnNW0RwMKmHOG74gA/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwI_2BqrOV1yjhDpLvmd64sjgyM50gSL_s7riSJ1d3XGvH0OwG9qb5I3WFUI31X4-ljzg/exec';
 let products = [], historyData = null, dashData = null;
+let currentUser = null;
+function getSession() { try { return JSON.parse(localStorage.getItem('ev_session') || 'null'); } catch (e) { return null; } }
+function saveSession(u) { currentUser = u; try { localStorage.setItem('ev_session', JSON.stringify(u)); } catch (e) {} }
+function clearSession() { currentUser = null; try { localStorage.removeItem('ev_session'); } catch (e) {} }
+function roleLabel(r) { return r === 'Admin' ? 'Admin' : r === 'Sub-Admin' ? 'Sub-Admin' : 'Normal (View only)'; }
+function applyRole() {
+  if (!currentUser) return;
+  document.body.classList.remove('role-normal', 'role-sub', 'role-admin');
+  document.body.classList.add(currentUser.role === 'Admin' ? 'role-admin' : currentUser.role === 'Sub-Admin' ? 'role-sub' : 'role-normal');
+  const nav = $('adminNavBtn'); if (nav) nav.style.display = currentUser.role === 'Admin' ? 'flex' : 'none';
+  const ub = $('userBox'); if (ub) ub.innerHTML = '<b>' + esc(currentUser.name || '') + '</b><br>' + esc(currentUser.email || '') + '<br><span class="role-badge ' + (currentUser.role === 'Admin' ? 'admin' : currentUser.role === 'Sub-Admin' ? 'sub' : '') + '">' + esc(roleLabel(currentUser.role)) + '</span>';
+  const del = $('prodDeleteBtn'); if (del) del.style.display = currentUser.role === 'Admin' ? '' : 'none';
+  const ed = $('prodEditBtn'); if (ed) ed.style.display = currentUser.role === 'Normal' ? 'none' : '';
+}
+function showLogin(hasAdmin) {
+  document.body.classList.add('locked');
+  $('loginFormWrap').style.display = hasAdmin ? 'block' : 'none';
+  $('firstAdminWrap').style.display = hasAdmin ? 'none' : 'block';
+}
+function hideLogin() { document.body.classList.remove('locked'); }
+function logout() { clearSession(); document.body.classList.remove('sidebar-open'); showPage('dashboard'); showLogin(true); }
+async function initAuth() {
+  currentUser = getSession();
+  let status;
+  try { status = await api('authStatus'); } catch (e) { showLogin(true); const le = $('loginErr'); if (le) { le.style.display = 'block'; le.textContent = 'API is not connected: ' + e.message; } return; }
+  if (!status.hasAdmin) { showLogin(false); return; }
+  if (!currentUser || !currentUser.token) { showLogin(true); return; }
+  try { hideLogin(); applyRole(); await refreshAll(); }
+  catch (e) { clearSession(); showLogin(true); const le = $('loginErr'); if (le) { le.style.display = 'block'; le.textContent = e.message; } }
+}
+async function loadAdmins() {
+  try {
+    const d = await api('listAdmins');
+    $('adminTable').innerHTML = d.admins.length ? d.admins.map(a => '<tr><td><b>' + esc(a.name) + '</b></td><td>' + esc(a.email) + '</td><td>' + esc(a.phone || '—') + '</td><td>' + esc(a.address || '—') + '</td><td><span class="role-badge ' + (a.role === 'Admin' ? 'admin' : a.role === 'Sub-Admin' ? 'sub' : '') + '">' + esc(roleLabel(a.role)) + '</span></td><td>' + esc(a.createdAt || '—') + '</td><td>' + (currentUser && a.email !== currentUser.email ? '<button class="btn-refresh" style="color:#dc2626" data-email="' + esc(a.email) + '" data-name="' + esc(a.name) + '" onclick="deleteAdminRow(this.dataset.email, this.dataset.name)">Delete</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="7">No members yet</td></tr>';
+  } catch (e) { toast(e.message, true); }
+}
+async function deleteAdminRow(email, name) {
+  if (!confirm('"' + name + '" (' + email + ') — delete this member? They will no longer be able to log in.')) return;
+  try { await api('deleteAdmin', { email: email }); toast('Deleted: ' + name); await loadAdmins(); }
+  catch (e) { toast(e.message, true); }
+}
 let filterFrom = '', filterTo = '';
 const $ = id => document.getElementById(id);
 const tk = n => '৳' + (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-/* Chart.js helper — screenshot-er moto আসল চার্ট, মাউস নিলে tooltip-এ নাম + সংখ্যা + % দেখাবে */
+/* Chart.js helper — real charts like the screenshot; hovering shows name + number + % in the tooltip */
 window._charts = {};
 function makeChart(key, elId, cfg) {
   if (typeof Chart === 'undefined') return false;
@@ -523,7 +627,7 @@ function makeChart(key, elId, cfg) {
 const CHART_GREEN = '#2f9e6e', CHART_TAN = '#d9a05b', CHART_BLUE = '#5470d8';
 const chartBase = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', align: 'start', labels: { boxWidth: 12, boxHeight: 12, font: { size: 12 } } }, tooltip: { backgroundColor: '#0f172a', padding: 10, titleFont: { size: 12 }, bodyFont: { size: 12 } } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { precision: 0 } } } };
 function toast(msg, isErr) { const t = $('toast'); t.textContent = msg; t.className = isErr ? 'err' : ''; t.style.display = 'block'; clearTimeout(t._timer); t._timer = setTimeout(() => t.style.display = 'none', 3500); }
-/* Google Sheet popup — লিংকটা এখানে বসানো আছে, চাইলে পপআপে বদলে নেওয়া যায় */
+/* Google Sheet popup — the link is set here; it can be changed in the popup */
 const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/16ox3u_Qo7S7Ea8wl7DW3Hd7CXxlNlMvfLcejWDn24Ws/edit?gid=1226523288#gid=1226523288';
 function openSheetPopup() {
   const input = $('sheetLinkInput');
@@ -534,21 +638,28 @@ function openSheetPopup() {
 function closeSheetPopup() { $('sheetModal').classList.remove('open'); }
 function openSheetLink() {
   let url = ($('sheetLinkInput').value || '').trim();
-  if (!url) { toast('আগে শিটের লিংকটা দাও', true); return; }
+  if (!url) { toast('Please enter the Sheet link first', true); return; }
   if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
   try { localStorage.setItem('ev_sheet_url', url); } catch (e) {}
   closeSheetPopup();
   window.open(url, '_blank');
 }
-function setLoading(btn, on) { btn.disabled = on; if (on) { btn.dataset.label = btn.textContent; btn.textContent = 'অপেক্ষা করুন...'; } else btn.textContent = btn.dataset.label || 'Save করুন'; }
+function setLoading(btn, on) { btn.disabled = on; if (on) { btn.dataset.label = btn.textContent; btn.textContent = 'Please wait...'; } else btn.textContent = btn.dataset.label || 'Save'; }
 async function api(action, payload) {
-  if (!API_URL || API_URL.indexOf('PASTE_YOUR_WEB_APP_URL_HERE') !== -1) throw new Error('আগে index.html-এ API_URL-এ তোমার Web App URL বসাও (SETUP.md দেখো)।');
-  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action }, payload || {})) });
+  if (!API_URL || API_URL.indexOf('PASTE_YOUR_WEB_APP_URL_HERE') !== -1) throw new Error('First put your Web App URL in API_URL in index.html (see SETUP.md).');
+  if (currentUser && currentUser.role === 'Normal' && ['addProduct', 'stockIn', 'outbound', 'returnStock', 'addOther', 'damageStock', 'adjustStock', 'deleteProduct', 'updateProduct', 'createAdmin', 'deleteAdmin'].indexOf(action) !== -1) throw new Error('View only — you only have permission to view, you cannot save');
+  if (currentUser && currentUser.role === 'Sub-Admin' && ['createAdmin', 'deleteAdmin', 'deleteProduct'].indexOf(action) !== -1) throw new Error('Only an Admin can do this');
+  const token = currentUser && currentUser.token ? currentUser.token : (getSession() || {}).token || '';
+  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token: token }, payload || {})) });
   const data = await res.json();
-  if (!data.ok) throw new Error(data.error || 'কিছু একটা ভুল হয়েছে');
+  if (!data.ok) {
+    const msg = data.error || 'Something went wrong';
+    if (msg.indexOf('Login') !== -1 || msg.indexOf('Session') !== -1) { clearSession(); showLogin(true); const le = $('loginErr'); if (le) { le.style.display = 'block'; le.textContent = msg; } }
+    throw new Error(msg);
+  }
   return data;
 }
-const TITLES = { dashboard: ['Dashboard', 'Your inventory at a glance'], stock: ['Main Stock', 'Current stock of all products'], products: ['Products', 'Product catalog with images'], addProduct: ['Add Product', 'Add a new product with image upload'], stockIn: ['Stock In', 'Receive new stock'], outbound: ['Outbound', 'Sell / dispatch stock'], returns: ['Return', 'Returned stock'], others: ['Others', 'Expense / income'], damage: ['Damage', 'Damaged units'], adjustment: ['Stock Adjustment', 'Correct stock counts'], reports: ['Reports', 'Sales and profit summary'], history: ['Entry History', 'All entries, newest first'], activity: ['Activity Log', 'Combined activity'], settings: ['Settings', 'System settings'] };
+const TITLES = { dashboard: ['Dashboard', 'Your inventory at a glance'], stock: ['Main Stock', 'Current stock of all products'], products: ['Products', 'Product catalog with images'], addProduct: ['Add Product', 'Add a new product with image upload'], stockIn: ['Stock In', 'Receive new stock'], outbound: ['Outbound', 'Sell / dispatch stock'], returns: ['Return', 'Returned stock'], others: ['Others', 'Expense / income'], damage: ['Damage', 'Damaged units'], adjustment: ['Stock Adjustment', 'Correct stock counts'], reports: ['Reports', 'Sales and profit summary'], history: ['Entry History', 'All entries, newest first'], activity: ['Activity Log', 'Combined activity'], admins: ['Admins', 'Who can access — add a new member'], settings: ['Settings', 'System settings'] };
 function toggleSidebar() {
   if (window.innerWidth <= 900) { document.body.classList.toggle('sidebar-open'); return; }
   const collapsed = document.body.classList.toggle('sidebar-collapsed');
@@ -564,6 +675,7 @@ function showPage(name) {
   if (name === 'history' || name === 'activity') loadHistory();
   if (name === 'products' || name === 'stock') renderProducts();
   if (name === 'reports') loadReports();
+  if (name === 'admins') loadAdmins();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.side-nav button').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
@@ -590,9 +702,9 @@ function toggleFilter() { const b = $('filterBody'), a = $('filterArrow'); const
 function renderDashboard(d) {
   dashData = d;
   $('kTotalProducts').textContent = d.totalProducts;
-  $('kTotalProductsSub').textContent = d.totalProducts + ' টা প্রোডাক্টের মোট স্টক ভ্যালু: ' + tk(d.stockValue);
+  $('kTotalProductsSub').textContent = d.totalProducts + ' products — total stock value: ' + tk(d.stockValue);
   $('kTotalStock').textContent = d.totalStockQty;
-  $('kTotalStockSub').textContent = d.totalStockQty + ' পিস মাল হাতে আছে — মোট ' + tk(d.stockValue) + ' টাকার';
+  $('kTotalStockSub').textContent = d.totalStockQty + ' pcs in hand — total ' + tk(d.stockValue) + ' worth';
   $('kStockValue').textContent = tk(d.stockValue);
   $('kRevenue').textContent = tk(d.totalRevenue || 0);
   $('kPeriodRevenue').textContent = tk(d.periodRevenue || 0);
@@ -606,24 +718,24 @@ function renderDashboard(d) {
   $('kLow').textContent = (d.lowStock || []).length;
   $('kNeg').textContent = (d.negativeStock || []).length;
   const dr = $('dailyRange'); if (dr) dr.textContent = (filterFrom || '—') + ' to ' + (filterTo || '—');
-  $('todayBox').innerHTML = 'আজকের Outbound লাভ: <b>' + tk(d.todayOutboundProfit) + '</b> &nbsp;•&nbsp; Return: <b>' + tk(d.todayRefund) + '</b> &nbsp;•&nbsp; খরচ: <b>' + tk(d.todayExpense) + '</b> &nbsp;•&nbsp; আয়: <b>' + tk(d.todayIncome) + '</b><br>আজকের Net Profit = <b>' + tk(d.todayNetProfit) + '</b> &nbsp;•&nbsp; মোট Profit: <b>' + tk(d.totalProfit) + '</b>';
+  $('todayBox').innerHTML = 'Today\u2019s Outbound profit: <b>' + tk(d.todayOutboundProfit) + '</b> &nbsp;•&nbsp; Return: <b>' + tk(d.todayRefund) + '</b> &nbsp;•&nbsp; Expense: <b>' + tk(d.todayExpense) + '</b> &nbsp;•&nbsp; Income: <b>' + tk(d.todayIncome) + '</b><br>Today\u2019s Net Profit = <b>' + tk(d.todayNetProfit) + '</b> &nbsp;•&nbsp; Total Profit: <b>' + tk(d.totalProfit) + '</b>';
   $('rInvested').textContent = tk(d.totalInvested); $('rRevenue').textContent = tk(d.totalRevenue);
   $('rProfit').textContent = tk(d.totalProfit); $('rStockVal').textContent = tk(d.stockValue);
-  // Product-wise Current Stock — screenshot-er moto horizontal blue bar chart
+  // Product-wise Current Stock — horizontal blue bar chart like the screenshot
   const sorted = [...products].sort((a, b) => b.stockQty - a.stockQty);
   if (!sorted.length) { $('productWise').innerHTML = '<div class="empty">No products yet.</div>'; }
-  else if (!makeChart('productWise', 'productWise', { type: 'bar', data: { labels: sorted.map(p => p.name), datasets: [{ data: sorted.map(p => p.stockQty), backgroundColor: CHART_BLUE, borderRadius: 4, barThickness: 14 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0f172a', padding: 10, callbacks: { label: c => ' Stock: ' + c.parsed.x + ' পিস' } } }, scales: { x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { precision: 0 } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } } } })) {
+  else if (!makeChart('productWise', 'productWise', { type: 'bar', data: { labels: sorted.map(p => p.name), datasets: [{ data: sorted.map(p => p.stockQty), backgroundColor: CHART_BLUE, borderRadius: 4, barThickness: 14 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0f172a', padding: 10, callbacks: { label: c => ' Stock: ' + c.parsed.x + ' pcs' } } }, scales: { x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { precision: 0 } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } } } })) {
     const maxStock = Math.max(1, ...sorted.map(p => p.stockQty));
     $('productWise').innerHTML = sorted.map(p => '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>' + esc(p.name) + '</span><b>' + p.stockQty + '</b></div><div style="background:#e2e8f0;border-radius:999px;height:10px;margin-top:4px;overflow:hidden"><div style="background:#2563eb;height:10px;width:' + Math.max(2, p.stockQty / maxStock * 100) + '%"></div></div></div>').join('');
   }
   // Return & Damage Overview — horizontal bar chart
-  if (!makeChart('returnDamage', 'returnDamage', { type: 'bar', data: { labels: ['Returns', 'Damage'], datasets: [{ data: [d.periodReturns || 0, d.periodDamage || 0], backgroundColor: [CHART_BLUE, '#dc2626'], borderRadius: 4, barThickness: 22 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0f172a', padding: 10, callbacks: { label: c => ' ' + c.label + ': ' + c.parsed.x + ' পিস' } } }, scales: { x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { precision: 0 } }, y: { grid: { display: false } } } } })) {
+  if (!makeChart('returnDamage', 'returnDamage', { type: 'bar', data: { labels: ['Returns', 'Damage'], datasets: [{ data: [d.periodReturns || 0, d.periodDamage || 0], backgroundColor: [CHART_BLUE, '#dc2626'], borderRadius: 4, barThickness: 22 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0f172a', padding: 10, callbacks: { label: c => ' ' + c.label + ': ' + c.parsed.x + ' pcs' } } }, scales: { x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { precision: 0 } }, y: { grid: { display: false } } } } })) {
     $('returnDamage').innerHTML = '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f1f5f9"><span>Returns</span><b>' + (d.periodReturns || 0) + '</b></div><div style="display:flex;justify-content:space-between;padding:9px 0"><span>Damage</span><b style="color:#dc2626">' + (d.periodDamage || 0) + '</b></div>';
   }
   // Stock Alerts
   const low = d.lowStock || [], neg = d.negativeStock || [];
-  $('stockAlerts').innerHTML = '<div style="font-size:14px;line-height:1.8">' + neg.length + ' negative-stock products — Negative balances are allowed but need review.<br>' + low.length + ' low-stock products — Products at or below their configured threshold.' + (low.length ? '<br><br>' + low.map(p => esc(p.name) + ' — ' + p.stockQty + ' পিস').join('<br>') : '') + '</div>';
-  // Transaction Type Distribution — screenshot-er moto donut chart, মাউস নিলে সংখ্যা + % দেখাবে
+  $('stockAlerts').innerHTML = '<div style="font-size:14px;line-height:1.8">' + neg.length + ' negative-stock products — Negative balances are allowed but need review.<br>' + low.length + ' low-stock products — Products at or below their configured threshold.' + (low.length ? '<br><br>' + low.map(p => esc(p.name) + ' — ' + p.stockQty + ' pcs').join('<br>') : '') + '</div>';
+  // Transaction Type Distribution — donut chart like the screenshot; hovering shows number + %
   if (historyData) {
     const dist = [
       { label: 'STOCK IN', value: historyData.stockIn.length, color: '#d94f3d' },
@@ -649,22 +761,22 @@ async function loadDashboard() {
     const err = $('apiError'); if (err) err.style.display = 'none';
     $('apiStatus').textContent = 'Connected';
   } catch (e) {
-    $('connText').textContent = 'Not Connected — Refresh চাপুন';
+    $('connText').textContent = 'Not Connected — press Refresh';
     const dot = $('connDot'); if (dot) dot.style.background = '#dc2626';
     const err = $('apiError');
-    if (err) { err.style.display = 'block'; err.innerHTML = '<b>Data আসছে না — API connect হয়নি।</b><br>কারণ: ' + e.message + '<br>১) Apps Script-এ নতুন Code.gs বসিয়ে Deploy &gt; New version করেছেন কি না দেখুন। ২) index.html-এর API_URL-এ ওই নতুন Web App URL-টাই আছে কি না দেখুন। ৩) তারপর Refresh চাপুন।'; }
+    if (err) { err.style.display = 'block'; err.innerHTML = '<b>No data — the API is not connected.</b><br>Reason: ' + e.message + '<br>1) Check whether you pasted the new Code.gs in Apps Script and deployed it with Deploy &gt; New version. 2) Check whether index.html has that new Web App URL in API_URL. 3) Then press Refresh.'; }
     $('apiStatus').textContent = 'Not connected — ' + e.message;
-    const pw = $('productWise'); if (pw) pw.innerHTML = '<div class="empty">Data load হয়নি — উপরের লাল বক্সটা দেখুন।</div>';
+    const pw = $('productWise'); if (pw) pw.innerHTML = '<div class="empty">Data load did not load — see the red box above.</div>';
     toast(e.message, true);
   }
 }
 async function loadProducts() {
   try { const data = await api('getProducts'); products = data.products || []; fillSelects(); renderProducts(); }
-  catch (e) { toast(e.message, true); const pg = $('prodGrid'); if (pg) pg.innerHTML = '<div class="card"><span class="hint">Product load হয়নি: ' + e.message + '</span></div>'; }
+  catch (e) { toast(e.message, true); const pg = $('prodGrid'); if (pg) pg.innerHTML = '<div class="card"><span class="hint">Products did not load: ' + e.message + '</span></div>'; }
 }
 function fillSelects() {
-  const opts = products.map(p => '<option value="' + esc(p.productId) + '">' + esc(p.name) + ' (স্টক: ' + p.stockQty + ')</option>').join('');
-  const empty = '<option value="">— Product select করুন —</option>';
+  const opts = products.map(p => '<option value="' + esc(p.productId) + '">' + esc(p.name) + ' (Stock: ' + p.stockQty + ')</option>').join('');
+  const empty = '<option value="">— Select a product —</option>';
   ['siProduct', 'obProduct', 'rtProduct', 'dmProduct', 'ajProduct'].forEach(id => { if ($(id)) $(id).innerHTML = empty + opts; });
   ['siThumb', 'obThumb', 'rtThumb', 'dmThumb', 'ajThumb'].forEach(id => { if ($(id)) $(id).style.display = 'none'; });
   updateOutboundInfo();
@@ -676,51 +788,89 @@ function renderProducts() {
     const thumb = p.imageFileId ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.imageFileId) + '&sz=w400' : (p.imageUrl || '');
     return '<div class="prod" onclick="openProductDetail(\'' + esc(p.productId) + '\')">' + (thumb ? '<img src="' + esc(thumb) + '" alt="" loading="lazy">' : '')
       + '<h4>' + esc(p.name) + '</h4><div class="cat">' + esc(p.category) + '</div>'
-      + '<div class="row"><span>স্টক</span><b>' + p.stockQty + ' পিস</b></div>'
-      + '<div class="row"><span>Cost / পিস</span><b>' + tk(p.costPerPiece) + '</b></div>'
+      + '<div class="row"><span>Stock</span><b>' + p.stockQty + ' pcs</b></div>'
+      + '<div class="row"><span>Cost / pc</span><b>' + tk(p.costPerPiece) + '</b></div>'
       + '<div class="row"><span>Wholesale</span><b>' + tk(p.wholesalePrice || 0) + '</b></div>'
       + '<div class="row"><span>Retail</span><b>' + tk(p.retailPrice || p.sellPrice) + '</b></div>'
       + '<div class="row"><span>Stock Value</span><b>' + tk(p.stockQty * p.costPerPiece) + '</b></div></div>';
-  }).join('') : '<div class="card"><span class="hint">কোনো product পাওয়া যায়নি। Add Product থেকে যোগ করুন।</span></div>';
+  }).join('') : '<div class="card"><span class="hint">No products found. Add one from Add Product.</span></div>';
   $('stockTable').innerHTML = products.length ? products.map(p => {
     const badge = p.stockQty < 0 ? '<span class="badge red">Negative</span>' : p.stockQty <= 5 ? '<span class="badge amber">Low Stock</span>' : '<span class="badge green">OK</span>';
     const thumb = thumbUrl(p);
     return '<tr onclick="openProductDetail(\'' + esc(p.productId) + '\')"><td>' + (thumb ? '<img src="' + esc(thumb) + '" style="width:48px;height:48px;object-fit:cover;border-radius:8px" alt="">' : '—') + '</td><td><b>' + esc(p.name) + '</b></td><td>' + esc(p.category) + '</td><td><b>' + p.stockQty + '</b></td><td>' + tk(p.costPerPiece) + '</td><td>' + tk(p.wholesalePrice || 0) + ' / ' + tk(p.retailPrice || p.sellPrice) + '</td><td>' + tk(p.stockQty * p.costPerPiece) + '</td><td>' + badge + '</td></tr>';
-  }).join('') : '<tr><td colspan="8">কোনো product নেই</td></tr>';
+  }).join('') : '<tr><td colspan="8">No products yet</td></tr>';
 }
-let currentProductId = null, deleteArmed = false;
-// Products-এ কোনো প্রোডাক্টে ক্লিক করলে তার ডিটেইলস খুলবে, সেখানেই Delete বাটন
+let currentProductId = null, deleteArmed = false, editingProduct = false;
+// Clicking a product in Products opens its details; the Edit and Delete buttons are there
+function renderProdModalBody(p) {
+  const thumb = thumbUrl(p);
+  const rows = [['Stock', p.stockQty + ' pcs'], ['Cost / pc', tk(p.costPerPiece)], ['Wholesale', tk(p.wholesalePrice || 0)], ['Retail', tk(p.retailPrice || p.sellPrice)], ['Stock Value', tk(p.stockQty * p.costPerPiece)], ['Total Invested', tk(p.totalInvested)], ['Total Sold', (p.totalSoldQty || 0) + ' pcs'], ['Total Revenue', tk(p.totalRevenue)]];
+  let html = (thumb ? '<img src="' + esc(thumb) + '" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:12px">' : '') + '<div class="prod-detail">';
+  rows.forEach(r => {
+    if (editingProduct && r[0] === 'Wholesale') html += '<div class="row"><span>Wholesale</span><b><input id="editWholesale" type="number" min="0" step="0.01" value="' + (p.wholesalePrice || 0) + '" style="width:120px;text-align:right"></b></div>';
+    else if (editingProduct && r[0] === 'Retail') html += '<div class="row"><span>Retail</span><b><input id="editRetail" type="number" min="0" step="0.01" value="' + (p.retailPrice || p.sellPrice || 0) + '" style="width:120px;text-align:right"></b></div>';
+    else html += '<div class="row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+  });
+  html += '</div><p style="margin-top:12px">Deleting will remove the product from Products. Earlier Stock In / Outbound records will stay in Reports and History.</p>';
+  $('prodModalBody').innerHTML = html;
+}
 function openProductDetail(productId) {
   const p = products.find(x => x.productId === productId);
   if (!p) return;
-  currentProductId = productId; deleteArmed = false;
-  const btn = $('prodDeleteBtn'); btn.textContent = 'Delete করুন'; btn.disabled = false;
+  currentProductId = productId; deleteArmed = false; editingProduct = false;
+  const btn = $('prodDeleteBtn'); btn.textContent = 'Delete'; btn.disabled = false;
+  $('prodEditBtn').style.display = currentUser && currentUser.role === 'Normal' ? 'none' : '';
+  $('prodSaveBtn').style.display = 'none';
   $('prodModalName').textContent = p.name;
-  $('prodModalCat').textContent = p.category + ' • যোগ করা: ' + (p.createdAt || '—');
-  const thumb = thumbUrl(p);
-  const rows = [['স্টক', p.stockQty + ' পিস'], ['Cost / পিস', tk(p.costPerPiece)], ['Wholesale', tk(p.wholesalePrice || 0)], ['Retail', tk(p.retailPrice || p.sellPrice)], ['Stock Value', tk(p.stockQty * p.costPerPiece)], ['মোট Invested', tk(p.totalInvested)], ['মোট বিক্রি', (p.totalSoldQty || 0) + ' পিস'], ['মোট Revenue', tk(p.totalRevenue)]];
-  $('prodModalBody').innerHTML = (thumb ? '<img src="' + esc(thumb) + '" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:12px">' : '')
-    + '<div class="prod-detail">' + rows.map(r => '<div class="row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('') + '</div>'
-    + '<p style="margin-top:12px">Delete করলে প্রোডাক্টটা Products থেকে চলে যাবে। আগের Stock In / Outbound হিসাব Report আর History-তে থেকে যাবে।</p>';
+  $('prodModalCat').textContent = p.category + ' • Added: ' + (p.createdAt || '—');
+  renderProdModalBody(p);
   $('prodModal').classList.add('open');
 }
-function closeProductModal() { $('prodModal').classList.remove('open'); currentProductId = null; deleteArmed = false; }
+function closeProductModal() { $('prodModal').classList.remove('open'); currentProductId = null; deleteArmed = false; editingProduct = false; }
+function startEditProduct() {
+  const p = products.find(x => x.productId === currentProductId);
+  if (!p) return;
+  if (currentUser && currentUser.role === 'Normal') { toast('View only — you only have permission to view, you cannot save', true); return; }
+  editingProduct = true;
+  $('prodEditBtn').style.display = 'none';
+  $('prodSaveBtn').style.display = '';
+  renderProdModalBody(p);
+}
+async function saveProductEdit() {
+  const p = products.find(x => x.productId === currentProductId);
+  if (!p) return;
+  const wholesale = Number($('editWholesale').value);
+  const retail = Number($('editRetail').value);
+  if (isNaN(wholesale) || isNaN(retail) || wholesale < 0 || retail < 0) { toast('Please enter valid prices (0 or more)', true); return; }
+  const btn = $('prodSaveBtn'); setLoading(btn, true);
+  try {
+    await api('updateProduct', { productId: currentProductId, wholesalePrice: wholesale, retailPrice: retail });
+    toast('Prices updated: ' + p.name);
+    editingProduct = false;
+    $('prodEditBtn').style.display = '';
+    $('prodSaveBtn').style.display = 'none';
+    await refreshAll();
+    const updated = products.find(x => x.productId === currentProductId);
+    if (updated) renderProdModalBody(updated);
+  } catch (err) { toast(err.message, true); }
+  finally { setLoading(btn, false); }
+}
 async function askDeleteProduct() {
   const p = products.find(x => x.productId === currentProductId);
   if (!p) return;
   if (!deleteArmed) {
     deleteArmed = true;
-    $('prodDeleteBtn').textContent = 'নিশ্চিত? আবার চাপুন';
-    toast(p.stockQty > 0 ? 'স্টক আছে ' + p.stockQty + ' পিস! আবার চাপলে "' + p.name + '" মুছে যাবে।' : 'আবার চাপলে "' + p.name + '" মুছে যাবে।', true);
+    $('prodDeleteBtn').textContent = 'Sure? Press again';
+    toast(p.stockQty > 0 ? 'Stock is ' + p.stockQty + ' pcs! Press again and "' + p.name + '" will be deleted.' : 'Press again and "' + p.name + '" will be deleted.', true);
     return;
   }
   const btn = $('prodDeleteBtn'); setLoading(btn, true);
   try {
     await api('deleteProduct', { productId: currentProductId });
-    toast('Product মুছে ফেলা হয়েছে: ' + p.name);
+    toast('Product deleted: ' + p.name);
     closeProductModal(); await refreshAll();
   } catch (err) { toast(err.message, true); }
-  finally { setLoading(btn, false); $('prodDeleteBtn').textContent = 'Delete করুন'; }
+  finally { setLoading(btn, false); $('prodDeleteBtn').textContent = 'Delete'; }
 }
 let reportData = null, currentRep = 'daily', repFrom = '', repTo = '';
 function showRepTab(name) {
@@ -743,25 +893,25 @@ function renderReports() {
   if (!reportData) { loadReports(); return; }
   const row = cells => '<tr>' + cells.map(c => '<td>' + c + '</td>').join('') + '</tr>';
   const dailyRow = a => row([esc(a.key), a.stockInQty, a.outboundQty, tk(a.revenue), tk(a.profit), a.returnQty, tk(a.expense), '<b>' + tk(a.netProfit) + '</b>']);
-  $('repDailyBody').innerHTML = reportData.daily.length ? reportData.daily.map(dailyRow).join('') : '<tr><td colspan="8">এই period-এ কোনো data নেই</td></tr>';
-  $('repMonthlyBody').innerHTML = reportData.monthly.length ? reportData.monthly.map(dailyRow).join('') : '<tr><td colspan="8">এই period-এ কোনো data নেই</td></tr>';
+  $('repDailyBody').innerHTML = reportData.daily.length ? reportData.daily.map(dailyRow).join('') : '<tr><td colspan="8">No data in this period</td></tr>';
+  $('repMonthlyBody').innerHTML = reportData.monthly.length ? reportData.monthly.map(dailyRow).join('') : '<tr><td colspan="8">No data in this period</td></tr>';
   var sales = reportData.outboundDetails || [];
-  $('repSalesBody').innerHTML = sales.length ? sales.map(function (r) { return row([esc(String(r.date || '').slice(0, 10)), '<b>' + esc(r.productName) + '</b>', r.saleType === 'Wholesale' ? 'Wholesale' : 'Retail', r.qty, tk(r.pricePerPiece), tk(r.costPerPiece), tk(r.totalReceived), '<b>' + tk(r.profit) + '</b>']); }).join('') : '<tr><td colspan="8">এই period-এ কোনো বিক্রি নেই — Code.gs নতুন করে Deploy করেছেন কি না দেখুন।</td></tr>';
+  $('repSalesBody').innerHTML = sales.length ? sales.map(function (r) { return row([esc(String(r.date || '').slice(0, 10)), '<b>' + esc(r.productName) + '</b>', r.saleType === 'Wholesale' ? 'Wholesale' : 'Retail', r.qty, tk(r.pricePerPiece), tk(r.costPerPiece), tk(r.totalReceived), '<b>' + tk(r.profit) + '</b>']); }).join('') : '<tr><td colspan="8">No sales in this period — check whether you deployed the new Code.gs.</td></tr>';
   $('repProductBody').innerHTML = reportData.productWise.length ? reportData.productWise.map(p => {
     const status = p.soldQty === 0 && p.stockQty > 0 ? '<span class="badge red">Dead Stock</span>' : p.soldQty >= 10 ? '<span class="badge green">Best Seller</span>' : p.soldQty > 0 ? '<span class="badge amber">Slow</span>' : '<span class="badge">New</span>';
     return row(['<b>' + esc(p.name) + '</b>', p.soldQty, tk(p.revenue), tk(p.profit), p.stockQty, tk(p.stockValue), p.returnQty, p.damageQty, status]);
-  }).join('') : '<tr><td colspan="9">কোনো product নেই</td></tr>';
+  }).join('') : '<tr><td colspan="9">No products yet</td></tr>';
   $('repStockBody').innerHTML = reportData.stock.length ? reportData.stock.map(p => {
     const thumb = p.imageFileId ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.imageFileId) + '&sz=w200' : '';
     const badge = p.status === 'OK' ? '<span class="badge green">OK</span>' : p.status === 'Low Stock' ? '<span class="badge amber">Low Stock</span>' : p.status === 'Negative' ? '<span class="badge red">Negative</span>' : '<span class="badge red">Dead Stock</span>';
     return row([thumb ? '<img src="' + esc(thumb) + '" style="width:48px;height:48px;object-fit:cover;border-radius:8px">' : '—', '<b>' + esc(p.name) + '</b>', p.stockQty, tk(p.costPerPiece), tk(p.stockValue), p.soldQty, badge]);
-  }).join('') : '<tr><td colspan="7">কোনো product নেই</td></tr>';
+  }).join('') : '<tr><td colspan="7">No products yet</td></tr>';
   const pl = reportData.profitLoss;
-  $('repPLBody').innerHTML = '<div style="font-size:15px;line-height:2.2">Total Revenue: <b>' + tk(pl.revenue) + '</b><br>Outbound Profit (Revenue − Cost): <b>' + tk(pl.outboundProfit) + '</b><br>(−) Return Refund: <b style="color:#dc2626">' + tk(pl.refund) + '</b><br>(−) Expense: <b style="color:#dc2626">' + tk(pl.expense) + '</b><br>(+) Other Income: <b style="color:#16a34a">' + tk(pl.income) + '</b><br>(−) Damage Loss: <b style="color:#dc2626">' + tk(pl.damageLoss) + '</b><br><hr><b style="font-size:18px">Net Profit = ' + tk(pl.netProfit) + '</b><br><span class="hint">Total Invested: ' + tk(pl.invested) + ' • Stock Value (হাতে): ' + tk(pl.stockValue) + '</span></div>';
-  $('repReturnBody').innerHTML = reportData.productWise.filter(p => p.returnQty > 0 || p.damageQty > 0).map(p => row(['<b>' + esc(p.name) + '</b>', p.returnQty, tk(p.refund), p.damageQty, tk(p.damageLoss)])).join('') || '<tr><td colspan="5">এই period-এ কোনো return বা damage নেই — ভালো খবর!</td></tr>';
+  $('repPLBody').innerHTML = '<div style="font-size:15px;line-height:2.2">Total Revenue: <b>' + tk(pl.revenue) + '</b><br>Outbound Profit (Revenue − Cost): <b>' + tk(pl.outboundProfit) + '</b><br>(−) Return Refund: <b style="color:#dc2626">' + tk(pl.refund) + '</b><br>(−) Expense: <b style="color:#dc2626">' + tk(pl.expense) + '</b><br>(+) Other Income: <b style="color:#16a34a">' + tk(pl.income) + '</b><br>(−) Damage Loss: <b style="color:#dc2626">' + tk(pl.damageLoss) + '</b><br><hr><b style="font-size:18px">Net Profit = ' + tk(pl.netProfit) + '</b><br><span class="hint">Total Invested: ' + tk(pl.invested) + ' • Stock Value (in hand): ' + tk(pl.stockValue) + '</span></div>';
+  $('repReturnBody').innerHTML = reportData.productWise.filter(p => p.returnQty > 0 || p.damageQty > 0).map(p => row(['<b>' + esc(p.name) + '</b>', p.returnQty, tk(p.refund), p.damageQty, tk(p.damageLoss)])).join('') || '<tr><td colspan="5">No returns or damage in this period — good news!</td></tr>';
 }
 function exportReportCSV() {
-  if (!reportData) { toast('আগে রিপোর্ট লোড হতে দিন', true); return; }
+  if (!reportData) { toast('Please let the report load first', true); return; }
   let csv = '', name = currentRep;
   if (name === 'daily' || name === 'monthly') { csv = 'Date,Stock In,Outbound,Revenue,Profit,Return,Expense,Net Profit\n' + reportData[name].map(a => [a.key, a.stockInQty, a.outboundQty, a.revenue, a.profit, a.returnQty, a.expense, a.netProfit].join(',')).join('\n'); }
   else if (name === 'sales') { csv = 'Date,Product,Type,Qty,Price per pc,Cost per pc,Received,Profit\n' + (reportData.outboundDetails || []).map(r => [String(r.date || '').slice(0, 10), '"' + String(r.productName || '').replace(/"/g, '""') + '"', r.saleType, r.qty, r.pricePerPiece, r.costPerPiece, r.totalReceived, r.profit].join(',')).join('\n'); }
@@ -771,28 +921,28 @@ function exportReportCSV() {
   else { const pl = reportData.profitLoss; csv = 'Item,Amount\nRevenue,' + pl.revenue + '\nOutbound Profit,' + pl.outboundProfit + '\nRefund,' + pl.refund + '\nExpense,' + pl.expense + '\nIncome,' + pl.income + '\nDamage Loss,' + pl.damageLoss + '\nNet Profit,' + pl.netProfit; }
   const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'electro-vibe-report-' + name + '.csv'; a.click(); URL.revokeObjectURL(a.href);
-  toast('CSV download হয়েছে: ' + name);
+  toast('CSV downloaded: ' + name);
 }
 function renderCharts() {
   if (!historyData) { loadHistory(true); return; }
-  // Product-wise Stock Value (৳) — horizontal green bar chart, মাউস নিলে টাকার অঙ্ক দেখাবে
+  // Product-wise Stock Value (৳) — horizontal green bar chart; hovering shows the amount
   const byValue = [...products].map(p => ({ name: p.name, value: (p.stockQty || 0) * (p.costPerPiece || 0) })).sort((a, b) => b.value - a.value).slice(0, 8);
   if (!byValue.length || byValue[0].value <= 0) { $('stockValueChart').innerHTML = '<div class="empty">No stock value yet.</div>'; }
   else if (!makeChart('stockValue', 'stockValueChart', { type: 'bar', data: { labels: byValue.map(p => p.name), datasets: [{ data: byValue.map(p => p.value), backgroundColor: '#16a34a', borderRadius: 4, barThickness: 14 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0f172a', padding: 10, callbacks: { label: c => ' Stock Value: ' + tk(c.parsed.x) } } }, scales: { x: { beginAtZero: true, grid: { color: '#eef2f7' }, ticks: { callback: v => '৳' + (v >= 1000 ? (v / 1000) + 'k' : v) } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } } } })) {
     $('stockValueChart').innerHTML = byValue.map(p => '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>' + esc(p.name) + '</span><b>' + tk(p.value) + '</b></div></div>').join('');
   }
-  // চার্ট ফিল্টারের উপর বেস করবে — Quick Range / From-To যা বেছে Apply করবে, চার্ট সেই period-এরই দেখাবে
+  // Charts follow the filter — whatever Quick Range / From-To you pick and Apply, the charts show that period
   const inFilter = d => (!filterFrom || d >= filterFrom) && (!filterTo || d <= filterTo);
   const byDay = {};
   historyData.stockIn.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; byDay[d] = byDay[d] || { in: 0, out: 0 }; byDay[d].in += r.qty || 0; });
   historyData.outbound.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; byDay[d] = byDay[d] || { in: 0, out: 0 }; byDay[d].out += r.qty || 0; });
   const days = Object.keys(byDay).sort().slice(-31);
   if (!days.length) { $('salesChart').innerHTML = '<div class="empty">No data available for this period.</div>'; $('profitChart').innerHTML = '<div class="empty">No sales yet.</div>'; return; }
-  // Daily Sales — দিনে দিনে কত পিস সেল: নিচে ডেট ডান দিকে যাবে, সেল অনুযায়ী পিলার বড়-ছোট হবে
+  // Daily Sales — how many pcs sold each day: dates run to the right below, and each bar grows or shrinks with sales
   const salesOpts = JSON.parse(JSON.stringify(chartBase));
-  salesOpts.plugins.tooltip.callbacks = { label: c => ' Sales: ' + c.parsed.y + ' পিস' };
-  makeChart('sales', 'salesChart', { type: 'bar', data: { labels: days, datasets: [{ label: 'Daily Sales (পিস)', data: days.map(d => byDay[d].out), backgroundColor: CHART_BLUE, borderRadius: 3, maxBarThickness: 42 }] }, options: salesOpts });
-  // Daily Revenue vs Profit (৳) — history-র Outbound থেকে, টাকায়
+  salesOpts.plugins.tooltip.callbacks = { label: c => ' Sales: ' + c.parsed.y + ' pcs' };
+  makeChart('sales', 'salesChart', { type: 'bar', data: { labels: days, datasets: [{ label: 'Daily Sales (pcs)', data: days.map(d => byDay[d].out), backgroundColor: CHART_BLUE, borderRadius: 3, maxBarThickness: 42 }] }, options: salesOpts });
+  // Daily Revenue vs Profit (৳) — from Outbound history, in taka
   const byMoney = {};
   historyData.outbound.forEach(r => { const d = String(r.date || '').slice(0, 10); if (!d || !inFilter(d)) return; byMoney[d] = byMoney[d] || { revenue: 0, profit: 0 }; byMoney[d].revenue += Number(r.totalReceived) || 0; byMoney[d].profit += Number(r.profit) || 0; });
   const moneyDays = Object.keys(byMoney).sort().slice(-31);
@@ -806,11 +956,11 @@ async function loadHistory(silent) {
   try {
     const h = await api('getHistory'); historyData = h;
     const row = cells => '<tr>' + cells.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>';
-    $('histStockIn').innerHTML = h.stockIn.map(r => row([r.date, r.productName, r.qty, tk(r.totalCost), tk(r.costPerPiece), r.note])).join('') || '<tr><td colspan="6">কোনো record নেই</td></tr>';
-    $('histOutbound').innerHTML = h.outbound.map(r => row([r.date, r.productName, r.saleType === 'Wholesale' ? 'Wholesale' : 'Retail', r.qty, tk(r.totalReceived), tk(r.profit), r.note])).join('') || '<tr><td colspan="7">কোনো record নেই</td></tr>';
-    $('histReturns').innerHTML = h.returns.map(r => row([r.date, r.productName, r.qty, tk(r.amountRefunded), r.reason])).join('') || '<tr><td colspan="5">কোনো record নেই</td></tr>';
-    $('histDamage').innerHTML = (h.damage || []).map(r => row([r.date, r.productName, r.qty, r.reason])).join('') || '<tr><td colspan="4">কোনো record নেই</td></tr>';
-    $('histOthers').innerHTML = h.others.map(r => row([r.date, r.type, r.category, tk(r.amount), r.note])).join('') || '<tr><td colspan="5">কোনো record নেই</td></tr>';
+    $('histStockIn').innerHTML = h.stockIn.map(r => row([r.date, r.productName, r.qty, tk(r.totalCost), tk(r.costPerPiece), r.note])).join('') || '<tr><td colspan="6">No records yet</td></tr>';
+    $('histOutbound').innerHTML = h.outbound.map(r => row([r.date, r.productName, r.saleType === 'Wholesale' ? 'Wholesale' : 'Retail', r.qty, tk(r.totalReceived), tk(r.profit), r.note])).join('') || '<tr><td colspan="7">No records yet</td></tr>';
+    $('histReturns').innerHTML = h.returns.map(r => row([r.date, r.productName, r.qty, tk(r.amountRefunded), r.reason])).join('') || '<tr><td colspan="5">No records yet</td></tr>';
+    $('histDamage').innerHTML = (h.damage || []).map(r => row([r.date, r.productName, r.qty, r.reason])).join('') || '<tr><td colspan="4">No records yet</td></tr>';
+    $('histOthers').innerHTML = h.others.map(r => row([r.date, r.type, r.category, tk(r.amount), r.note])).join('') || '<tr><td colspan="5">No records yet</td></tr>';
     const all = [];
     h.stockIn.forEach(r => all.push({ date: r.date, type: 'Stock In', name: r.productName, qty: r.qty, amt: r.totalCost }));
     h.outbound.forEach(r => all.push({ date: r.date, type: 'Outbound', name: r.productName, qty: r.qty, amt: r.totalReceived }));
@@ -818,7 +968,7 @@ async function loadHistory(silent) {
     (h.damage || []).forEach(r => all.push({ date: r.date, type: 'Damage', name: r.productName, qty: r.qty, amt: 0 }));
     h.others.forEach(r => all.push({ date: r.date, type: 'Others (' + r.type + ')', name: r.category, qty: '-', amt: r.amount }));
     all.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    $('activityTable').innerHTML = all.slice(0, 100).map(r => row([r.date, r.type, r.name, r.qty, tk(r.amt)])).join('') || '<tr><td colspan="5">কোনো activity নেই</td></tr>';
+    $('activityTable').innerHTML = all.slice(0, 100).map(r => row([r.date, r.type, r.name, r.qty, tk(r.amt)])).join('') || '<tr><td colspan="5">No activity yet</td></tr>';
     if (dashData) renderDashboard(dashData);
   } catch (e) { if (!silent) toast(e.message, true); }
 }
@@ -826,13 +976,13 @@ async function refreshAll() { await loadProducts(); await loadDashboard(); await
 $('searchBox').addEventListener('input', renderProducts);
 let productImage = null;
 let imageReady = Promise.resolve();
-// ছবি পড়া শেষ হওয়ার আগেই Save চাপলে আগে আটকে যেত — এখন Save চাপলে
-// ছবি প্রসেস হওয়া পর্যন্ত অপেক্ষা করে, তারপর সেভ হয়। iPhone HEIC-এর
-// মতো ব্রাউজারে না-খোলা ছবি হলে আসল ফাইলটাই পাঠানো হয়, প্রোডাক্ট আটকায় না।
+// Pressing Save before the image finished loading used to freeze — now pressing Save
+// waits for the image to finish processing, then saves. For iPhone HEIC
+// images the browser cannot open, the original file is sent instead, so the product still saves.
 function processImageFile(file) {
   imageReady = new Promise(resolve => {
     if (!file) { productImage = null; $('apPreview').style.display = 'none'; resolve(); return; }
-    if (!file.type.startsWith('image/')) { toast('শুধু ছবির ফাইল দিন', true); resolve(); return; }
+    if (!file.type.startsWith('image/')) { toast('Please choose an image file only', true); resolve(); return; }
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result;
@@ -848,14 +998,14 @@ function processImageFile(file) {
         resolve();
       };
       img.onerror = () => {
-        if (file.size > 5 * 1024 * 1024) { toast('ছবিটা অনেক বড় — 5MB-এর কম ছবি দিন', true); productImage = null; resolve(); return; }
+        if (file.size > 5 * 1024 * 1024) { toast('The image is too large — please choose an image under 5MB', true); productImage = null; resolve(); return; }
         productImage = { base64: String(dataUrl).split(',')[1] || '', mime: file.type || 'image/jpeg', name: file.name };
         $('apPreview').src = dataUrl; $('apPreview').style.display = 'block';
         resolve();
       };
       img.src = dataUrl;
     };
-    reader.onerror = () => { toast('ছবিটা পড়া যায়নি', true); resolve(); };
+    reader.onerror = () => { toast('The image could not be read', true); resolve(); };
     reader.readAsDataURL(file);
   });
   return imageReady;
@@ -870,11 +1020,11 @@ function updateStockInCalc() {
   const pc = Number($('siProductCost').value) || 0, tr = Number($('siTransportCost').value) || 0, oc = Number($('siOtherCost').value) || 0;
   const cost = pc + tr + oc;
   $('siCost').value = cost > 0 ? cost : '';
-  $('siCalc').innerHTML = (qty > 0 && cost > 0) ? 'মোট খরচ: <b>' + tk(cost) + '</b> (' + tk(pc) + ' + ' + tk(tr) + ' + ' + tk(oc) + ') &nbsp;•&nbsp; প্রতি পিসের Cost: <b>' + tk(cost / qty) + '</b>' : 'Qty আর খরচ দিলে এখানে মোট খরচ আর প্রতি পিসের cost দেখাবে।';
+  $('siCalc').innerHTML = (qty > 0 && cost > 0) ? 'Total cost: <b>' + tk(cost) + '</b> (' + tk(pc) + ' + ' + tk(tr) + ' + ' + tk(oc) + ') &nbsp;•&nbsp; Cost per pc: <b>' + tk(cost / qty) + '</b>' : 'Enter Qty and costs and the total cost and per-pc cost will show here.';
 }
 ['siQty', 'siProductCost', 'siTransportCost', 'siOtherCost'].forEach(id => $(id).addEventListener('input', updateStockInCalc));
 function selectedProduct(id) { return products.find(p => p.productId === $(id).value); }
-// Google Drive theke chhobi — chhoto square thumbnail
+// Image from Google Drive — small square thumbnail
 function thumbUrl(p) {
   if (!p) return '';
   if (p.imageFileId) return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.imageFileId) + '&sz=w200';
@@ -894,7 +1044,7 @@ function updateOutboundInfo() {
   const type = $('obSaleType').value;
   const price = type === 'Wholesale' ? (p.wholesalePrice || 0) : (p.retailPrice || p.sellPrice || 0);
   $('obPrice').value = price;
-  $('obInfo').textContent = 'হাতে আছে: ' + p.stockQty + ' পিস • Cost: ' + tk(p.costPerPiece) + ' / পিস • Wholesale: ' + tk(p.wholesalePrice || 0) + ' • Retail: ' + tk(p.retailPrice || p.sellPrice);
+  $('obInfo').textContent = 'In hand: ' + p.stockQty + ' pcs • Cost: ' + tk(p.costPerPiece) + ' / pc • Wholesale: ' + tk(p.wholesalePrice || 0) + ' • Retail: ' + tk(p.retailPrice || p.sellPrice);
   updateOutboundCalc();
 }
 $('obSaleType').addEventListener('change', updateOutboundInfo);
@@ -908,9 +1058,9 @@ function updateOutboundCalc() {
   const price = Number($('obPrice').value) || 0;
   if (qty > 0 && price > 0 && !$('obReceived').dataset.manual) $('obReceived').value = qty * price;
   const received = Number($('obReceived').value) || 0;
-  if (!p) { $('obCalc').textContent = 'আগে product select করুন।'; return; }
-  if (qty > p.stockQty) { $('obCalc').innerHTML = '<b style="color:#dc2626">স্টক কম আছে! হাতে আছে মাত্র ' + p.stockQty + ' পিস।</b>'; return; }
-  $('obCalc').innerHTML = (qty > 0 && received >= 0) ? 'প্রতি পিস বিক্রি: <b>' + tk(received / qty) + '</b> &nbsp;•&nbsp; লাভ: <b>' + tk(received - qty * p.costPerPiece) + '</b> (' + tk(received) + ' − ' + qty + ' × ' + tk(p.costPerPiece) + ')' : 'Qty আর Received দিলে এখানে প্রতি পিস বিক্রি আর লাভ দেখাবে।';
+  if (!p) { $('obCalc').textContent = 'Please select a product first.'; return; }
+  if (qty > p.stockQty) { $('obCalc').innerHTML = '<b style="color:#dc2626">Not enough stock! Only ' + p.stockQty + ' pcs in hand.</b>'; return; }
+  $('obCalc').innerHTML = (qty > 0 && received >= 0) ? 'Sale per pc: <b>' + tk(received / qty) + '</b> &nbsp;•&nbsp; Profit: <b>' + tk(received - qty * p.costPerPiece) + '</b> (' + tk(received) + ' − ' + qty + ' × ' + tk(p.costPerPiece) + ')' : 'Enter Qty and Received and the per-pc sale price and profit will show here.';
 }
 $('obProduct').addEventListener('change', updateOutboundInfo);
 $('obPrice').addEventListener('input', () => { delete $('obReceived').dataset.manual; updateOutboundCalc(); });
@@ -923,46 +1073,71 @@ $('formAddProduct').addEventListener('submit', async e => {
     await imageReady;
     const cat = ($('apCustomCat').value || '').trim();
     const res = await api('addProduct', { name: $('apName').value.trim(), category: cat || $('apCategory').value, wholesalePrice: Number($('apWholesalePrice').value) || 0, retailPrice: Number($('apRetailPrice').value) || 0, sellPrice: Number($('apRetailPrice').value) || 0, imageBase64: productImage ? productImage.base64 : '', imageMime: productImage ? productImage.mime : '', imageName: productImage ? productImage.name : '' });
-    toast('Product যোগ হয়েছে: ' + res.name); e.target.reset(); productImage = null; $('apPreview').style.display = 'none';
+    toast('Product added: ' + res.name); e.target.reset(); productImage = null; $('apPreview').style.display = 'none';
     await refreshAll(); showPage('products');
   } catch (err) { toast(err.message, true); } finally { setLoading(btn, false); }
 });
 $('formStockIn').addEventListener('submit', async e => {
   e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setLoading(btn, true);
-  try { const res = await api('stockIn', { productId: $('siProduct').value, qty: Number($('siQty').value), productCost: Number($('siProductCost').value) || 0, transportCost: Number($('siTransportCost').value) || 0, otherCost: Number($('siOtherCost').value) || 0, totalCost: Number($('siCost').value), note: $('siNote').value.trim() }); toast('Stock In হয়েছে! প্রতি পিস: ' + tk(res.costPerPiece) + ', নতুন স্টক: ' + res.newStock); e.target.reset(); updateStockInCalc(); await refreshAll(); }
+  try { const res = await api('stockIn', { productId: $('siProduct').value, qty: Number($('siQty').value), productCost: Number($('siProductCost').value) || 0, transportCost: Number($('siTransportCost').value) || 0, otherCost: Number($('siOtherCost').value) || 0, totalCost: Number($('siCost').value), note: $('siNote').value.trim() }); toast('Stock In saved! Per pc: ' + tk(res.costPerPiece) + ', new stock: ' + res.newStock); e.target.reset(); updateStockInCalc(); await refreshAll(); }
   catch (err) { toast(err.message, true); } finally { setLoading(btn, false); }
 });
 $('formOutbound').addEventListener('submit', async e => {
   e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]');
   const p = selectedProduct('obProduct');
-  if (p && Number($('obQty').value) > p.stockQty) { toast('স্টক কম আছে! হাতে আছে মাত্র ' + p.stockQty + ' পিস।', true); return; }
+  if (p && Number($('obQty').value) > p.stockQty) { toast('Not enough stock! Only ' + p.stockQty + ' pcs in hand.', true); return; }
   setLoading(btn, true);
-  try { const res = await api('outbound', { productId: $('obProduct').value, qty: Number($('obQty').value), saleType: $('obSaleType').value, totalReceived: Number($('obReceived').value), note: $('obNote').value.trim() }); toast('Outbound হয়েছে! (' + (res.saleType || $('obSaleType').value) + ') লাভ: ' + tk(res.profit)); e.target.reset(); delete $('obReceived').dataset.manual; updateOutboundCalc(); await refreshAll(); }
+  try { const res = await api('outbound', { productId: $('obProduct').value, qty: Number($('obQty').value), saleType: $('obSaleType').value, totalReceived: Number($('obReceived').value), note: $('obNote').value.trim() }); toast('Outbound saved! (' + (res.saleType || $('obSaleType').value) + ') Profit: ' + tk(res.profit)); e.target.reset(); delete $('obReceived').dataset.manual; updateOutboundCalc(); await refreshAll(); }
   catch (err) { toast(err.message, true); } finally { setLoading(btn, false); }
 });
 $('formReturn').addEventListener('submit', async e => {
   e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setLoading(btn, true);
-  try { await api('returnStock', { productId: $('rtProduct').value, qty: Number($('rtQty').value), amountRefunded: Number($('rtRefund').value) || 0, reason: $('rtReason').value.trim(), note: $('rtNote').value.trim() }); toast('Return save হয়েছে'); e.target.reset(); await refreshAll(); }
+  try { await api('returnStock', { productId: $('rtProduct').value, qty: Number($('rtQty').value), amountRefunded: Number($('rtRefund').value) || 0, reason: $('rtReason').value.trim(), note: $('rtNote').value.trim() }); toast('Return saved'); e.target.reset(); await refreshAll(); }
   catch (err) { toast(err.message, true); } finally { setLoading(btn, false); }
 });
 $('formOthers').addEventListener('submit', async e => {
   e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setLoading(btn, true);
-  try { await api('addOther', { type: $('otType').value, category: ($('otCategory').value || '').trim() || 'Others', amount: Number($('otAmount').value), note: $('otNote').value.trim() }); toast('Save হয়েছে'); e.target.reset(); await refreshAll(); }
+  try { await api('addOther', { type: $('otType').value, category: ($('otCategory').value || '').trim() || 'Others', amount: Number($('otAmount').value), note: $('otNote').value.trim() }); toast('Saved'); e.target.reset(); await refreshAll(); }
   catch (err) { toast(err.message, true); } finally { setLoading(btn, false); }
 });
 $('formDamage').addEventListener('submit', async e => {
   e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setLoading(btn, true);
-  try { await api('damageStock', { productId: $('dmProduct').value, qty: Number($('dmQty').value), reason: $('dmReason').value.trim(), note: $('dmNote').value.trim() }); toast('Damage save হয়েছে'); e.target.reset(); await refreshAll(); }
+  try { await api('damageStock', { productId: $('dmProduct').value, qty: Number($('dmQty').value), reason: $('dmReason').value.trim(), note: $('dmNote').value.trim() }); toast('Damage saved'); e.target.reset(); await refreshAll(); }
   catch (err) { toast(err.message, true); } finally { setLoading(btn, false); }
 });
 $('formAdjust').addEventListener('submit', async e => {
   e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setLoading(btn, true);
-  try { const res = await api('adjustStock', { productId: $('ajProduct').value, type: $('ajType').value, qty: Number($('ajQty').value), reason: $('ajReason').value.trim() }); toast('Adjustment হয়েছে! নতুন স্টক: ' + res.newStock); e.target.reset(); await refreshAll(); }
+  try { const res = await api('adjustStock', { productId: $('ajProduct').value, type: $('ajType').value, qty: Number($('ajQty').value), reason: $('ajReason').value.trim() }); toast('Adjustment saved! New stock: ' + res.newStock); e.target.reset(); await refreshAll(); }
   catch (err) { toast(err.message, true); } finally { setLoading(btn, false); }
+});
+$('formLogin').addEventListener('submit', async e => {
+  e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setLoading(btn, true);
+  const le = $('loginErr'); le.style.display = 'none';
+  try {
+    const res = await api('login', { email: $('loginEmail').value.trim(), password: $('loginPassword').value });
+    saveSession(res); hideLogin(); applyRole(); toast('Welcome, ' + res.name); await refreshAll(); showPage('dashboard');
+  } catch (err) { le.style.display = 'block'; le.textContent = err.message; }
+  finally { setLoading(btn, false); }
+});
+$('formFirstAdmin').addEventListener('submit', async e => {
+  e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setLoading(btn, true);
+  const le = $('faErr'); le.style.display = 'none';
+  try {
+    const res = await api('createFirstAdmin', { name: $('faName').value.trim(), email: $('faEmail').value.trim(), phone: $('faPhone').value.trim(), address: $('faAddress').value.trim(), password: $('faPassword').value });
+    saveSession(res); hideLogin(); applyRole(); toast('First Admin created — Welcome, ' + res.name); await refreshAll(); showPage('dashboard');
+  } catch (err) { le.style.display = 'block'; le.textContent = err.message; }
+  finally { setLoading(btn, false); }
+});
+$('formCreateAdmin').addEventListener('submit', async e => {
+  e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setLoading(btn, true);
+  try {
+    const res = await api('createAdmin', { name: $('caName').value.trim(), email: $('caEmail').value.trim(), phone: $('caPhone').value.trim(), address: $('caAddress').value.trim(), role: $('caRole').value, password: $('caPassword').value });
+    toast('Admin created: ' + res.name + ' (' + res.role + ')'); e.target.reset(); await loadAdmins();
+  } catch (err) { toast(err.message, true); } finally { setLoading(btn, false); }
 });
 (function init() {
   try { if (window.innerWidth > 900 && localStorage.getItem('ev_sidebar_collapsed') === '1') document.body.classList.add('sidebar-collapsed'); } catch (e) {}
-  setQuickRange(); refreshAll();
+  setQuickRange(); initAuth();
   const d = new Date(); d.setDate(d.getDate() - 29);
   repFrom = fmtDate(d); repTo = fmtDate(new Date());
   if ($('repFrom')) $('repFrom').value = repFrom;
